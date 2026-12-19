@@ -1,0 +1,2976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Macau Shuttle &amp; Food Adventure — One Oasis Explorer</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚌</text></svg>" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS & JS for Interactive Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- Font Awesome for crisp UI & transit icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+          },
+          colors: {
+            brandPrimary: 'var(--brand-primary, #1E3A5F)',
+            brandAccent: 'var(--brand-accent, #C89B3C)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --brand-primary: #1E3A5F;
+      --brand-accent: #C89B3C;
+      --map-bg: #cde6f5;
+    }
+
+    /* Artistic Pastel Travel Filter for Map Tiles */
+    .osm-artistic .leaflet-tile-pane {
+      filter: saturate(0.88) contrast(0.98) brightness(1.03) sepia(0.08);
+    }
+
+    #mainMap {
+      background-color: var(--map-bg);
+    }
+
+    /* Modal Entrance Animation */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-fadeIn {
+      animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Leaflet Custom Markers */
+    .stop-marker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 11px;
+      color: #ffffff;
+      border: 2.5px solid #ffffff;
+      border-radius: 9999px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .stop-marker:hover {
+      transform: scale(1.22);
+      z-index: 999 !important;
+    }
+
+    .spot-marker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      background: #ffffff;
+      border: 3px solid #f59e0b;
+      border-radius: 9999px;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.45);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .spot-marker:hover {
+      transform: scale(1.25) translateY(-3px);
+    }
+    .spot-marker.stamped {
+      border-color: #10b981;
+      background: #ecfdf5;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.45);
+    }
+
+    .bus-sim-marker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      background: var(--brand-primary);
+      color: #fff;
+      border: 3px solid #facc15;
+      border-radius: 9999px;
+      box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.3);
+    }
+
+    /* Live GPS Pulsing Blue Dot */
+    .gps-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #2563eb;
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.55);
+      animation: gpsPulse 2s infinite;
+    }
+    @keyframes gpsPulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.55);
+      }
+      70% {
+        box-shadow: 0 0 0 16px rgba(37, 99, 235, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
+      }
+    }
+
+    /* Leaflet popup refinement */
+    .leaflet-popup-content-wrapper {
+      border-radius: 16px !important;
+      padding: 0 !important;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18) !important;
+    }
+    .leaflet-popup-content {
+      margin: 0 !important;
+      min-width: 220px;
+    }
+
+    /* Branded header pattern */
+    .brand-header-bg {
+      background-color: var(--brand-primary);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 14px 14px;
+    }
+
+    /* Generated Map Features: Landmarks, Bridges & Districts */
+    .landmark-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(4px);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9999px;
+      padding: 2px 8px 2px 5px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--brand-primary);
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
+      transition: transform 0.2s ease;
+    }
+    .landmark-badge:hover {
+      transform: scale(1.1);
+      border-color: var(--brand-accent);
+    }
+
+    .district-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(30, 58, 95, 0.62);
+      text-shadow: 0 1px 4px rgba(255, 255, 255, 0.95), 0 0 8px rgba(255, 255, 255, 0.9);
+      white-space: nowrap;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .bridge-label {
+      font-size: 9px;
+      font-weight: 700;
+      color: #0369a1;
+      background: rgba(240, 249, 255, 0.88);
+      border: 1px solid rgba(125, 211, 252, 0.8);
+      padding: 1px 6px;
+      border-radius: 9999px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.12);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 h-screen w-screen overflow-hidden flex flex-col">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="brand-header-bg text-white px-4 py-2.5 shadow-md z-30 flex items-center justify-between shrink-0">
+    <div class="flex items-center gap-3 min-w-0">
+      <div id="headerIcon" class="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-inner text-xl">
+        🇲🇴
+      </div>
+      <div class="min-w-0">
+        <h1 id="headerTitle" class="font-extrabold text-sm sm:text-base tracking-tight leading-tight flex items-center gap-2 truncate">
+          Macau Shuttle &amp; Food Adventure
+        </h1>
+        <p id="headerSubtitle" class="text-[11px] text-slate-200/90 truncate">
+          Interactive Map • T1 / C1 / M1-M2 Bus Routes • Eat &amp; Watch Guide
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0 ml-2">
+      <!-- Passport Mini Pill -->
+      <button
+        onclick="switchTab('passport')"
+        class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 border border-white/20 px-2.5 py-1.5 rounded-xl text-xs font-bold transition"
+        title="View your Passport"
+      >
+        <span>🏆</span>
+        <span id="headerStampCount">0/0</span>
+      </button>
+
+      <!-- Mobile Map / List Toggle -->
+      <button
+        onclick="toggleMobileView()"
+        class="md:hidden flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-slate-900 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-sm transition"
+      >
+        <i id="mobileToggleIcon" class="fa-solid fa-map-location-dot"></i>
+        <span id="mobileToggleText">Map</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- LIVE "NEXT BUS" COUNTDOWN BANNER -->
+  <div id="liveCountdownBanner" class="bg-slate-900 text-white border-b border-slate-700/80 px-3 sm:px-4 py-2 z-20 shrink-0 shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="relative flex h-2.5 w-2.5">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+        </span>
+        <span id="countdownHeaderLabel" class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
+          Next Shuttle
+        </span>
+        <span id="destinationLiveClock" class="text-[11px] font-mono font-semibold text-slate-300 bg-white/10 px-2 py-0.5 rounded-md">
+          --:--:--
+        </span>
+      </div>
+
+      <!-- Countdown Chips (Built once, text updated every second without replacing DOM nodes) -->
+      <div id="countdownChips" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto max-w-full pb-0.5 sm:pb-0">
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN WORKSPACE: LEFT SIDEBAR + RIGHT INTERACTIVE MAP -->
+  <main class="flex-1 flex overflow-hidden relative">
+    <!-- LEFT SIDEBAR -->
+    <aside id="sidebarPanel" class="w-full md:w-[400px] lg:w-[430px] bg-white border-r border-slate-200 flex flex-col z-20 shadow-lg shrink-0">
+      <!-- Sidebar Navigation Tabs -->
+      <nav class="grid grid-cols-4 gap-1 p-2 bg-slate-100 border-b border-slate-200 shrink-0">
+        <button
+          onclick="switchTab('spots')"
+          data-tab="spots"
+          class="tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition bg-white text-brandPrimary shadow-sm"
+        >
+          <i class="fa-solid fa-utensils text-sm mb-0.5 text-orange-500"></i>
+          <span id="tabLabelSpots">Food Spots</span>
+        </button>
+        <button
+          onclick="switchTab('routes')"
+          data-tab="routes"
+          class="tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition text-slate-500 hover:bg-white/60"
+        >
+          <i class="fa-solid fa-bus text-sm mb-0.5 text-teal-600"></i>
+          <span id="tabLabelRoutes">Bus Routes</span>
+        </button>
+        <button
+          onclick="switchTab('videos')"
+          data-tab="videos"
+          class="tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition text-slate-500 hover:bg-white/60"
+        >
+          <i class="fa-brands fa-youtube text-sm mb-0.5 text-red-600"></i>
+          <span id="tabLabelVideos">Videos</span>
+        </button>
+        <button
+          onclick="switchTab('passport')"
+          data-tab="passport"
+          class="tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition text-slate-500 hover:bg-white/60"
+        >
+          <i class="fa-solid fa-passport text-sm mb-0.5 text-amber-500"></i>
+          <span id="tabLabelPassport">Passport</span>
+        </button>
+      </nav>
+
+      <!-- TAB 1: SPOTS / ACTIVITIES LIST -->
+      <section id="tab-spots" class="tab-content flex-1 flex flex-col overflow-hidden">
+        <!-- Zone Filter Pills (Dynamically populated from APP_CONFIG.zones) -->
+        <div class="p-3 border-b border-slate-100 bg-white shrink-0 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Filter by Zone / Bus Line</span>
+            <span id="spotCountBadge" class="text-[11px] font-semibold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">0 spots</span>
+          </div>
+          <div id="zoneFilterContainer" class="flex gap-1.5 overflow-x-auto pb-1">
+          </div>
+        </div>
+
+        <!-- Scrollable Spot Cards -->
+        <div id="spotListContainer" class="flex-1 overflow-y-auto p-3 space-y-3 bg-slate-50/70">
+        </div>
+      </section>
+
+      <!-- TAB 2: SHUTTLE BUS ROUTES & TIMETABLES -->
+      <section id="tab-routes" class="tab-content hidden flex-1 flex flex-col overflow-hidden">
+        <!-- Route Selector Buttons (Dynamically populated from APP_CONFIG.routes) -->
+        <div class="p-3 bg-white border-b border-slate-100 shrink-0">
+          <div id="routeSelectorGrid" class="grid gap-2 mb-2.5">
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              onclick="simulateActiveBus()"
+              id="simBusBtn"
+              class="flex-1 bg-brandPrimary hover:bg-slate-800 text-white text-xs font-bold py-2 px-3 rounded-xl flex items-center justify-center gap-2 shadow-sm transition"
+            >
+              <i class="fa-solid fa-play text-amber-300"></i>
+              <span>Ride Shuttle on Map</span>
+            </button>
+            <button
+              onclick="soloActiveRoute()"
+              class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2 px-2.5 rounded-xl flex items-center justify-center gap-1 transition"
+              title="Show only this route on the map"
+            >
+              <i class="fa-solid fa-eye"></i>
+              <span>Solo</span>
+            </button>
+            <button
+              onclick="fitActiveRouteOnMap()"
+              class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2 px-2.5 rounded-xl flex items-center justify-center gap-1 transition"
+              title="Zoom map to this route"
+            >
+              <i class="fa-solid fa-crosshairs"></i>
+              <span>Zoom</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Route Stops & Schedule Content -->
+        <div id="routeDetailsContainer" class="flex-1 overflow-y-auto p-3 space-y-4 bg-slate-50/70">
+        </div>
+      </section>
+
+      <!-- TAB 3: FEATURED YOUTUBE VIDEOS -->
+      <section id="tab-videos" class="tab-content hidden flex-1 flex flex-col overflow-hidden">
+        <div class="p-3 bg-white border-b border-slate-100 shrink-0">
+          <h2 class="font-extrabold text-sm text-slate-800 flex items-center gap-2">
+            <i class="fa-brands fa-youtube text-red-600 text-lg"></i>
+            <span id="videoSectionTitle">Adventure TV</span>
+          </h2>
+          <p id="videoSectionSubtitle" class="text-xs text-slate-500 mt-0.5">
+            Watch real tours &amp; jump straight to each spot on the map.
+          </p>
+        </div>
+        <div id="videoListContainer" class="flex-1 overflow-y-auto p-3 space-y-4 bg-slate-50/70">
+        </div>
+      </section>
+
+      <!-- TAB 4: GAMIFIED PASSPORT -->
+      <section id="tab-passport" class="tab-content hidden flex-1 overflow-y-auto p-4 bg-slate-50/70 space-y-4">
+        <div class="brand-header-bg rounded-2xl p-5 text-white shadow-lg relative overflow-hidden">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <p id="passportTitleLabel" class="text-[11px] uppercase tracking-widest text-amber-300 font-bold">Official Passport</p>
+              <h2 id="passportRankTitle" class="text-xl font-extrabold mt-0.5">Explorer</h2>
+            </div>
+            <div class="w-14 h-14 rounded-2xl bg-white/15 border border-white/20 flex flex-col items-center justify-center">
+              <span id="passportBigCount" class="text-lg font-extrabold text-amber-300 leading-none">0</span>
+              <span id="passportTotalCount" class="text-[10px] text-slate-200">/ 0</span>
+            </div>
+          </div>
+          <div class="w-full bg-white/20 rounded-full h-2.5 overflow-hidden">
+            <div id="passportProgressBar" class="bg-gradient-to-r from-amber-300 to-emerald-400 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+          </div>
+          <p id="passportSubtitle" class="text-xs text-slate-200 mt-2.5">
+            Tap any spot and hit <strong>"Stamp Passport"</strong> as you explore!
+          </p>
+        </div>
+
+        <div id="passportGrid" class="grid grid-cols-2 gap-2.5">
+        </div>
+
+        <button
+          id="resetPassportBtn"
+          onclick="handleResetPassportClick()"
+          class="w-full py-2.5 rounded-xl border border-slate-300 text-slate-500 hover:text-red-600 hover:border-red-300 hover:bg-red-50 text-xs font-semibold transition"
+        >
+          <i class="fa-solid fa-rotate-left mr-1"></i> Reset My Passport Stamps
+        </button>
+      </section>
+    </aside>
+
+    <!-- RIGHT INTERACTIVE MAP CONTAINER -->
+    <section id="mapSection" class="flex-1 relative h-full w-full hidden md:block">
+      <div id="mainMap" class="h-full w-full z-10 osm-artistic"></div>
+
+      <!-- FLOATING MAP LAYER CONTROLS (Top Left of Map — Dynamically populated) -->
+      <div id="mapLayerControls" class="absolute top-3 left-3 right-3 sm:right-auto z-[400] flex flex-wrap items-center gap-1.5 pointer-events-none">
+      </div>
+
+      <!-- FLOATING QUICK ZOOM BUTTONS (Bottom Right of Map — Dynamically populated) -->
+      <div id="quickZoomControls" class="absolute bottom-5 right-3 z-[400] flex flex-col gap-1.5">
+      </div>
+
+      <!-- FLOATING LIVE GPS NEARBY HUD (Shown when GPS is active) -->
+      <div
+        id="gpsHud"
+        class="hidden absolute bottom-5 left-14 z-[400] max-w-[260px] bg-slate-900/92 backdrop-blur-md text-white rounded-2xl p-3 shadow-xl border border-white/15 space-y-1.5"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-blue-400 animate-ping"></span>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-blue-300">GPS Live</span>
+            <span id="gpsAccuracyBadge" class="text-[10px] font-mono text-slate-300"></span>
+          </div>
+          <button
+            onclick="recenterGps()"
+            class="text-[10px] font-bold bg-blue-600 hover:bg-blue-500 text-white px-2 py-0.5 rounded-lg transition"
+          >
+            Center
+          </button>
+        </div>
+        <div id="gpsNearestStop" class="text-[11px] text-slate-200 leading-snug">Locating nearest shuttle stop...</div>
+        <div id="gpsNearestSpot" class="text-[11px] text-amber-300 leading-snug">Locating nearest spot...</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SPOT DETAIL MODAL (Photo, Shuttle Directions & Click-to-Play YouTube Video) -->
+  <div
+    id="spotModal"
+    class="fixed inset-0 z-[1000] bg-slate-900/65 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-5"
+    onclick="if(event.target === this) closeSpotModal()"
+  >
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-hidden shadow-2xl flex flex-col animate-fadeIn">
+      <!-- Modal Hero Image -->
+      <div class="relative h-48 sm:h-56 bg-slate-200 shrink-0">
+        <img id="modalImg" src="" alt="Spot preview" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-900/85 via-slate-900/25 to-transparent"></div>
+
+        <button
+          onclick="closeSpotModal()"
+          class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center transition"
+          aria-label="Close modal"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div class="absolute bottom-3 left-4 right-4 text-white flex items-end justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-1.5 mb-1">
+              <span id="modalEmoji" class="text-xl"></span>
+              <span id="modalZoneBadge" class="text-[11px] font-bold uppercase tracking-wider bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full"></span>
+              <span id="modalRating" class="text-xs font-bold bg-black/40 px-2 py-0.5 rounded-full text-amber-300"></span>
+            </div>
+            <h2 id="modalTitle" class="text-xl sm:text-2xl font-extrabold leading-tight"></h2>
+            <p id="modalLocalName" class="text-xs sm:text-sm text-slate-200 font-medium"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+        <!-- Quick Actions Row -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="modalStampBtn"
+            onclick="toggleStampFromModal()"
+            class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition shadow-sm"
+          >
+          </button>
+          <button
+            id="modalShowBusBtn"
+            class="py-2.5 px-4 rounded-xl font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center gap-1.5 transition"
+          >
+            <i class="fa-solid fa-bus text-teal-600"></i>
+            <span>Show Bus Route</span>
+          </button>
+          <a
+            id="modalGoogleMapsLink"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="py-2.5 px-4 rounded-xl font-bold text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 flex items-center gap-1.5 transition"
+          >
+            <i class="fa-solid fa-location-arrow"></i>
+            <span>Google Maps</span>
+          </a>
+        </div>
+
+        <!-- How to get there from Property Hub -->
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-amber-400/25 text-amber-700 flex items-center justify-center shrink-0 text-base">
+            <i class="fa-solid fa-route"></i>
+          </div>
+          <div>
+            <p id="modalDirectionsHeader" class="text-[11px] font-bold uppercase tracking-wider text-amber-800">How to reach</p>
+            <p id="modalShuttleTip" class="text-xs sm:text-sm text-slate-700 font-medium mt-0.5"></p>
+          </div>
+        </div>
+
+        <!-- Description & Highlights -->
+        <div>
+          <p id="modalDescription" class="text-sm text-slate-600 leading-relaxed"></p>
+          <div class="mt-3">
+            <span id="modalDishesHeader" class="text-xs font-bold text-slate-500 uppercase tracking-wider">Must-Try Highlights</span>
+            <div id="modalDishes" class="flex flex-wrap gap-1.5 mt-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Hours & Address -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs bg-slate-50 p-3 rounded-2xl border border-slate-100">
+          <div class="flex items-start gap-2">
+            <i class="fa-regular fa-clock text-slate-400 mt-0.5"></i>
+            <div>
+              <span class="font-bold text-slate-700 block">Opening Hours</span>
+              <span id="modalHours" class="text-slate-600"></span>
+            </div>
+          </div>
+          <div class="flex items-start gap-2">
+            <i class="fa-solid fa-map-pin text-slate-400 mt-0.5"></i>
+            <div>
+              <span class="font-bold text-slate-700 block">Location</span>
+              <span id="modalAddress" class="text-slate-600"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Click-to-Play YouTube Video Section -->
+        <div id="modalVideoSection" class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <i class="fa-brands fa-youtube text-red-600 text-base"></i>
+              Featured YouTube Video
+            </h3>
+            <a id="modalYoutubeExternal" href="#" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-red-600 hover:underline">
+              Watch on YouTube <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+            </a>
+          </div>
+          <p id="modalVideoTitle" class="text-xs font-semibold text-slate-600"></p>
+          <div id="modalVideoContainer" class="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-900 shadow-inner">
+          </div>
+          <p id="modalFileProtocolNotice" class="hidden text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+            <i class="fa-solid fa-circle-info mr-1"></i>
+            Opened from a local <code>file://</code> path — YouTube requires HTTPS/HTTP to play embedded videos. Host on Netlify Drop / GitHub Pages or tap <strong>Watch on YouTube</strong> above.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div
+    id="toastBox"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[1200] bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300"
+  >
+    <span id="toastIcon">✨</span>
+    <span id="toastMsg">Notification</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // BEGIN APP_CONFIG — REPLACE ONLY THIS BLOCK TO REPLICATE FOR ANY PROPERTY
+    // =========================================================================
+    const APP_CONFIG = {
+      property: {
+        title: 'Macau Shuttle & Food Adventure',
+        browserTitle: 'Macau Shuttle & Food Adventure — One Oasis Explorer',
+        subtitle: 'Interactive Map • T1 / C1 / M1-M2 Bus Routes • Eat & Watch Guide',
+        icon: '🇲🇴',
+        hubName: 'One Oasis',
+        hubLocalName: '金峰南岸',
+        hubReturnLabel: 'One Oasis / Sky Oasis',
+        countdownHeader: 'One Oasis Next Bus',
+        directionsHeader: 'How to reach from One Oasis',
+        storageKey: 'macau_foodie_stamps_v2',
+        theme: {
+          primary: '#1E3A5F',
+          accent: '#C89B3C',
+          mapBg: '#cde6f5',
+        },
+      },
+
+      locale: {
+        timeZone: 'Asia/Macau',
+        timeZoneLabel: 'Macau',
+        mapsRegion: 'Macau',
+      },
+
+      ui: {
+        spotsTabLabel: 'Food Spots',
+        routesTabLabel: 'Bus Routes',
+        videosTabLabel: 'Videos',
+        passportTabLabel: 'Passport',
+        videoSectionTitle: 'Macau Food Adventure TV',
+        videoSectionSubtitle: 'Watch real food tours & jump straight to each restaurant on the map.',
+        spotsToggleLabel: '🍜 Food',
+        landmarksToggleLabel: '🏛️ Sights',
+        spotSingular: 'spot',
+        spotPlural: 'spots',
+        dishesLabel: 'Must-Try Dishes',
+        passportTitle: 'Official Foodie Passport',
+        passportPrompt: 'Tap any food spot on the map or list and hit <strong>"Stamp Passport"</strong> as you eat your way across Macau!',
+        passportRanks: [
+          { minPct: 0, title: 'Macau Nibbler 🥧' },
+          { minPct: 25, title: 'Shuttle Bus Foodie 🚌' },
+          { minPct: 50, title: 'Cotai & Taipa Legend 🔥' },
+          { minPct: 80, title: 'Grand Macanese Gourmet 👑' },
+        ],
+      },
+
+      map: {
+        defaultCenter: [22.155, 113.556],
+        defaultZoom: 13,
+        quickZones: [
+          { id: 'ALL', label: '🗺️ Full Macau', textColor: '#334155', center: [22.158, 113.555], zoom: 13 },
+          { id: 'PENINSULA', label: '🏛️ Peninsula', textColor: '#be185d', center: [22.1925, 113.5435], zoom: 15 },
+          { id: 'TAIPA_COTAI', label: '🎰 Taipa & Cotai', textColor: '#ea580c', center: [22.1505, 113.5580], zoom: 15 },
+          { id: 'COLOANE', label: '🏡 One Oasis / Coloane', textColor: '#0f766e', center: [22.1268, 113.5562], zoom: 16 },
+        ],
+        landmarks: {
+          districts: [
+            { label: 'MACAU PENINSULA', coords: [22.1985, 113.5435] },
+            { label: 'TAIPA', coords: [22.1595, 113.5625] },
+            { label: 'COTAI STRIP', coords: [22.1458, 113.5605] },
+            { label: 'COLOANE', coords: [22.1215, 113.5620] },
+          ],
+          bridges: [
+            { label: '🌉 Sai Van Bridge', coords: [22.1725, 113.5395] },
+            { label: '🌉 Gov. Carvalho Bridge', coords: [22.1735, 113.5495] },
+            { label: '🌉 Friendship Bridge', coords: [22.1815, 113.5675] },
+          ],
+          sights: [
+            { name: "Ruins of St. Paul's", emoji: '🏛️', coords: [22.1975, 113.5409] },
+            { name: 'Macau Tower', emoji: '🗼', coords: [22.1797, 113.5367] },
+            { name: 'Eiffel Tower (Parisian)', emoji: '✨', coords: [22.1436, 113.5620] },
+            { name: 'Golden Reel (Studio City)', emoji: '🎡', coords: [22.1404, 113.5609] },
+            { name: 'Taipa Houses', emoji: '🏡', coords: [22.1530, 113.5594] },
+            { name: 'Giant Panda Pavilion', emoji: '🐼', coords: [22.1255, 113.5622] },
+            { name: 'Hac Sa Beach', emoji: '🏖️', coords: [22.1202, 113.5735] },
+          ],
+          transitLines: [
+            {
+              name: 'Macao LRT Taipa Line 🚝',
+              color: '#10b981',
+              path: [
+                [22.1636, 113.5504],
+                [22.1566, 113.5515],
+                [22.1520, 113.5540],
+                [22.1462, 113.5567],
+                [22.1395, 113.5598],
+                [22.1445, 113.5675],
+                [22.1510, 113.5730],
+                [22.1578, 113.5762],
+                [22.1630, 113.5745],
+              ],
+            },
+          ],
+        },
+      },
+
+      zones: [
+        { id: 'ALL', label: 'All Macau' },
+        { id: 'T1', label: '🚌 T1 Taipa' },
+        { id: 'C1', label: '🚌 C1 Cotai' },
+        { id: 'M1', label: '🚌 M1/M2 Peninsula' },
+        { id: 'COLOANE', label: '🌿 Coloane Hub' },
+      ],
+
+      routes: [
+        {
+          id: 'T1',
+          shortLabel: 'T1 Taipa',
+          name: 'T1 Taipa Route',
+          localName: 'T1 氹仔線',
+          color: '#0D9488',
+          effectiveDate: '2026/09/01',
+          notes: 'Stops at Central da Taipa Park (Nova City Tower 5) on Sat & Sun after 10:00. Veranda stop applies to departures after 10:00.',
+          // Pre-baked OSRM full road geometry (zero runtime API calls required)
+          encodedPath: "}{`fCqdbtT??DKDM@I@ICKACCGGGCAk@ESCG`@EPKLKLQJq@`@KJELEP?L?HBJFZBANGLIJGDJE@EBGDIDMDWH]HE@C@C@CFCF?DJt@Lt@j@xDTzA@HV~A^hCr@rELx@?JAF?BABCDCDC@C@IB{A?IAEAGEIGUSEEECGAKEKCMCEAEAWGSCQ?G?}MEQAGACAE?MIEEEICEGOEGECMASE_@H]D[@o@@}ADsD@m@@wDAaCAoFIaBAi@?o@B_@DWFODQBYBQ@u@?o@A]E_@Eg@M_@E]CK?aD?YBK@WFMDWFC@UFUD_@?q@?OAgAAIAOAWGcBa@OAQAW?a@A_AC{@AsA?]?c@@q@?u@Be@By@D[BO@s@LE@I@uAZiA\\u@b@]Ju@b@e@Z[PYNULWJ}@X_ATaAL_AFc@@K?C?[@i@AUAC?UA_@?M?G@E?Q@A@CBC@C@G@G?G?GAGCGCEEEECG?CAAGEIGGGQMkEcBs@YsB{@q@YYK{Am@MGKIGGEGKSKSGIKGIGKCMAK?E?G?KAKCIGIEGKEEAC?CCICK?M?K@K?ADKDKFIHGHGJC@?HCB?JCJEJGFIFK@EpBaGTq@@E@G@G?G?G?I?GAGAGAGCGCEu@sAc@w@MUIMa@s@KSIOO_@ISMg@E[e@mDMcAIo@AICIEIEIEIGGGGGEIEGEICE?G@I@UL]\\_DtCcB~A]ZGFy@v@QNGJCL@L?F?JAFABCHGHGFIDK@I@CAG?CAMAK@KDOL{@x@eC~BgC`C}AvAIJGJEN@DLHJH@@JFVF|A`@TFD@@?THRH@?h@Xb@\\^XBBLLTUNMLMb@_@vCoCPSrBkBTUTSJKNM~A{APOLMdB_BTUNTt@~@p@~@LPX\\|ArBLN?@@@?@QLmBhBMLMJgAbAKJYVv@`ANRFFJFJBJ@J@HCB?F?L@JBJDHFHHDF@BBJBL@L@VBT@THPHNXZJJ\\VNHdA^HDr@X~@^v@Xp@VlEfBF@D@L@N?BABABAD?FAF?H@HDFDDDDH@H@@TBRDP@b@@|@@@?jAGv@Iv@K|A[XMJE^St@a@^Sb@UFEZQ\\Od@Sd@OzAa@f@OjAQ^ERAb@Av@CVA^AfA?dD@j@?jE@z@Eh@@H?N?TBfA?l@@fBBhE@J?PCTETGFC`@OPGNEx@C~@BX@J@PBNJlAXRDP@zBB|EEjI@j@?bEBT?TAf@G^G\\Kl@WJGp@g@l@k@^i@R[`@iANq@Hk@@a@`@eX?eABS?CAM@MDMFIHIFCLCL?LBJHDBf@LjDrAVJ\\HNXENAH@H@FHh@N`APrADPVIf@IMBYDWHd@~CBBB@D@D?HA@?l@QBANGLIJGTM\\WJKLOFEHCDALAF?DCFG@I@MDKDI?C@I@ICKACCGGGCAk@ESCG`@EPKLKLQJq@`@KJELEP?L?HBJFZBANGLIJGDJ`@|A",
+          departures: [
+            '07:45', '08:25', '09:05', '10:00', '10:50', '11:30',
+            '13:30', '14:25', '15:15', '16:10', '17:05', '18:00', '19:00',
+          ],
+          stops: [
+            { code: 'T1', name: 'One Oasis (Upper-Right Loop Departure)', cn: '金峰南岸 (棕櫚圓形地右上角發車)', coords: [22.12815, 113.55737] },
+            { code: 'T2', name: 'Grand Oasis (Lot 8)', cn: '金峰名鑄 (地段八・榕樹街)', coords: [22.12922, 113.55585] },
+            { code: 'T3', name: 'Broadway Macau', cn: '蓮花海濱大馬路/百老匯 (T423)', coords: [22.14579, 113.55236] },
+            { code: 'T4', name: 'Garden of Flower City', cn: '花城公園 (T339)', coords: [22.15613, 113.55713] },
+            { code: 'T5', name: 'Central da Taipa Park (Nova City T5)', cn: '氹仔中央公園 (近濠庭都會第五座)', coords: [22.16015, 113.55445], note: 'Sat & Sun after 10:00' },
+            { code: 'T6', name: 'Supreme Flower City', cn: '至尊花城 (成都街/基馬拉斯大馬路)', coords: [22.15685, 113.55455] },
+            { code: 'T7', name: 'Galaxy-1', cn: '蓮花海濱大馬路/銀河-1 (T420)', coords: [22.14932, 113.55163] },
+            { code: 'T8', name: 'Veranda', cn: '南岸都匯 (10:00後)', coords: [22.12935, 113.55720], note: 'Departures after 10:00' },
+            { code: 'T9', name: 'One Oasis (Upper-Right Loop Return)', cn: '金峰南岸 (棕櫚圓形地右上角回程)', coords: [22.12803, 113.55744] },
+            { code: 'T10', name: 'Sky Oasis (Lot 7)', cn: '金峰名匯 (地段七)', coords: [22.12845, 113.55635] },
+          ],
+        },
+        {
+          id: 'C1',
+          shortLabel: 'C1 Cotai',
+          name: 'C1 Cotai Route',
+          localName: 'C1 金光大道線',
+          color: '#EA580C',
+          effectiveDate: '2026/09/01',
+          notes: 'CS-1/2/3/4 are weekday (Mon–Fri) single-transit morning/afternoon express buses. 21:30 (CS-5) extends to Wynn Macau & New Yaohan.',
+          encodedPath: "eu`fCubbtTDHHV?FBN@T?PCNCDGJGFGBKDM@K?OAMCIAKEMGQKOMOMOUOUKUACEMEGECICC?C?E?G@GFQNQNOJQJMJE@EBGDIDMDWH]HE@C@C@CFCF?DJt@Lt@j@xDTzA@HV~A^hCr@rELx@?JAF?BABCDCDC@C@IB{A?IAEAGEIGUSEEECGAKEKCMCEAEAWGSCQ?G?}MEQAGACAE?MIEEEICEGOEGECMASE_@H]D[@o@@}ADsD@m@@wDAaCAoFIaBAi@?o@B_@DWFODQBYBQ@u@?o@A]EOGKMGOAQ@SFOJMPGNENMPSFODOBU@Q\\sL@O@O@KBIFMFMDKDKBM@MBODY?I@K?KAK?GAKAGCIAGEKIOIMSYs@_AGKKWEIEKEQG_@AMCYDIDs@FoBB_@BOBMFQFG\\Oz@y@LKFGFEHCHA@?B?B?DCBCBC@C@GDyAAMEMM[CGCGCK@U@M@YHyBDyA@Y?M?KEQMMKOIQKSIGIEIEUAOAY?iDGy@CcDGs@AG?i@Aa@Ag@A]AmAA{AEyDGkDGeBCuDIa@Am@AmDGyBE}GMQ@QHSFGJCNAHAL@V@^Hh@BTXxAXnAPz@Px@Jd@N|AZtDF~BBlA?L@d@@j@A`@?ZAj@Ab@Gl@Gb@OfAShAAHOt@]xASx@Qn@Mf@k@hB[bAKZKZCJoA|EGNMb@Ux@]jAKXWv@IVADCFGL@@?H?HAHCFCFGFA@CBC@C@G@G?G?GAGCGCEEEECG?CAAAI?I?MDKDIDCBCBABABAD?DI@CDGJUJYRs@dAaDBIFOFS@EBIn@sBf@sADOf@_BDOTs@^mADM@Gb@gBHa@Ji@BIDEFGHCHAB?L?Ot@]xASx@Qn@Mf@k@hB[bAKZKZCJoA|EGNMb@Ux@]jAKXWv@IVADCFGL@@?H?HAHCFCFGFA@CBC@C@G@G?G?GAGCGCEEEECG?CAAGEIGGGQMkEcBs@YsB{@q@YYK{Am@MGKIGGEGKSKSGIKGIGKCMAK?E?G?KAKCIGIEGKEEAC?CCICK?M?K@K?ADKDKFIHGHGJC@?HCB?JCJEJGFIFK@EpBaGTq@@E@G@G?G?G?I?GAGAGAGCGCEu@sAc@w@MUIMa@s@KSIOO_@ISMg@E[e@mDMcAIo@AICIEIEIEIGGGGGEIEGEICE?G@I@UL]\\_DtCLN~AvBNPPTbBzBPRNTt@~@p@~@LPX\\|ArBLN?@@@?@QLmBhBMLMJgAbAKJYVv@`ANRFFJFJBJ@J@HCB?F?L@JBJDHFHHDF@BBJBL@L@VBT@THPHNXZJJ\\VNHdA^HDr@X~@^v@Xp@VlEfBF@D@L@N?BABABAD?FAF?H@HDFDDDDH@H@@TBRDP@b@@|@@@?jAGv@Iv@K|A[XMJE^St@a@^Sb@UFEZQ\\Od@Sd@OzAa@f@OjAQ^ERAb@Av@CVA^AfA?dD@j@?jE@z@Eh@@H?N?TBfA?l@@fBBhE@J?PCTETGFC`@OPGNEx@C~@BX@J@PBNJlAXRDP@zBB|EEjI@j@?bEBT?TAf@G^G\\Kl@WJGp@g@l@k@^i@R[`@iANq@Hk@@a@`@eX?eABS?CAM@MDMFIHIFCLCL?LBJHDBf@LjDrAVJ\\HNXENAH@H@FHh@N`APrADPVIf@IMBYDWHd@~CBBB@D@D?HA@?l@QBANGLIJGTM\\WJKLOFEHCDALAF?DCFG@I@MDKDMHIHGFCJCN?L?L@NDHBHDRPTTDDPRFJFJFLHV?FBN@T?PCNCDGJGFGBKDM@K?OAMCIAKEMGQKOMOMOUOUKUACEMEGECICC?C?E?G@GFQNQNOJQJMJ`@|A",
+          departures: [
+            '07:30',
+            { time: '08:00', tag: 'CS-1', days: 'weekday' },
+            { time: '08:10', tag: 'CS-2', days: 'weekday' },
+            '08:20',
+            { time: '08:45', tag: 'CS-3', days: 'weekday' },
+            '09:10', '10:20', '12:20', '13:15', '14:10', '15:00', '15:50',
+            { time: '16:30', tag: 'CS-4', days: 'weekday' },
+            '16:40', '17:35', '18:30', '19:30', '20:30',
+            { time: '21:30', tag: 'CS-5', days: 'daily' },
+          ],
+          stops: [
+            { code: 'C1', name: 'One Oasis (Lower-Right Bus Bay)', cn: '金峰南岸 (紫荊街右下角巴士站發車)', coords: [22.12702, 113.55710] },
+            { code: 'C2', name: 'Grand Oasis (Lot 8)', cn: '金峰名鑄 (地段八・榕樹街)', coords: [22.12922, 113.55585] },
+            { code: 'C3', name: 'Lotus LRT Station', cn: '蓮花輕軌站 (ST18)', coords: [22.13948, 113.55983] },
+            { code: 'C4', name: 'Parisian Macau', cn: '連貫公路/巴黎人', coords: [22.14473, 113.56345] },
+            { code: 'C5', name: 'The Venetian Macau', cn: '連貫公路/威尼斯人', coords: [22.14890, 113.56340] },
+            { code: 'C6', name: 'Pai Kok / Galaxy', cn: '排角/銀河', coords: [22.15087, 113.55455] },
+            { code: 'C7', name: 'Garden of Flower City', cn: '花城公園 (T339)', coords: [22.15613, 113.55713] },
+            { code: 'C8', name: 'Supreme Flower City', cn: '至尊花城 (成都街/基馬拉斯大馬路)', coords: [22.15685, 113.55455] },
+            { code: 'C9', name: 'Galaxy-1', cn: '蓮花海濱大馬路/銀河-1 (T420)', coords: [22.14932, 113.55163] },
+            { code: 'C10', name: 'Veranda', cn: '南岸都匯 (10:00後)', coords: [22.12935, 113.55720], note: 'Departures after 10:00' },
+            { code: 'C11', name: 'One Oasis (Lower-Right Return)', cn: '金峰南岸 (紫荊街右下角回程)', coords: [22.12708, 113.55718] },
+            { code: 'C12', name: 'Sky Oasis (Lot 7)', cn: '金峰名匯 (地段七)', coords: [22.12845, 113.55635] },
+          ],
+        },
+        {
+          id: 'M1',
+          shortLabel: 'M1/M2 Macau',
+          name: 'M1/M2 Macau Route',
+          localName: 'M1/M2 澳門線',
+          color: '#BE185D',
+          effectiveDate: '2026/09/01',
+          notes: 'Crosses Sai Van Bridge to Wynn Macau & New Yaohan (drop-off at S. Agostinho on 18:10–20:30). MS-1~MS-7 are weekday (Mon–Fri) single-transit morning buses.',
+          encodedPath: "{u`fCwcbtTBDNVFLHV?FBN@T?PCNCDGJGFGBKDM@K?OAMCIAKEMGQKOMOMOUOUKUACEMEGECICC?C?E?G@GFQNQNOJQJMJE@EBGDIDMDWH]HE@C@C@CFCF?DJt@Lt@j@xDTzA@HV~A^hCr@rELx@?JAF?BABCDCDC@C@IB{A?IAEAGEIGUSEEECGAKEKCMCEAEAWGSCQ?G?}MEQAGACAE?MIEEEICEGOEGECMASE_@H]D[@o@@}ADsD@m@@wDAaCAoFIaBAi@?o@B_@DWFODQBYBQ@u@?o@A]E_@Eg@M_@E]CK?aD?YBK@WFMDWFC@UFUD_@?q@?OAgAAIAOAWGcBa@OAQAW?a@A_AC{@AsA?aA@q@?u@Be@By@D[BO@s@LE@I@uAZiA\\u@b@]Ju@b@e@Z[PYNULWJ}@X_ATaAL_AFc@@K?C?[@i@AUAC?UA_@?M?G@E?Q@A@CBC@C@EPCJELAPAN@H?D@D@FD^BLBLBRNv@@LBT@T@fAD|L?j@?JAHCLEREJELaE~FaGdJg@z@c@h@a@\\e@\\]RkA^mBd@y@PyBd@kEdAcG~@wBRe@F_ADy@Dq@?aCPuALcDb@_Er@kDr@]De@BUDYHcAZiA^cBl@u}@t^s@XgGfD_Ap@aA|@KFKFKFKDMBMBM@M@M?MAMAKCMEKEMGIGKIIIIIGKGMEKEMCOCMAO?M?O?MBO@MDMDMDMHMDIPUFKFKFMBMDMBM@O@M?OAoACu@@kBE]Kg@Mm@Wy@e@mAc@aAuCqGeB_EUq@Yy@Qs@WcAS}@Q_A]eCMiAw@yGgA{JEe@Ic@Kc@Y_AWi@Q]CCS[qAcBKMQUKIg@k@{@aAc@g@QUKOW[QWKOQYYHcBj@UHo@TkA^EBQFSFH\\X~@f@lBVz@?@j@tBNh@@BABADABCBC@CBC?E@C?CAEACAESy@uCAEQ_@GOGSCGa@yAKa@IYEOAGi@PYJ_@Lu@VuBr@aCx@C@A@CB?@AB?B?B?B@BRx@JZAr@dBpGX`Ab@~AHZ@BBDBDBBBBBBBBDB@@H?H@H@H@HBFDHDB@BBFFDDDHDFDH@F@@BH@H?B@F?H?J?HAHAJAHCHEHCFEHEFGDA@EDGDGBIDIBG@I@I@I?IAI?]?UA[@KBMBUHOFEDEB_@^IHOPi@d@CBKJIJIFk@p@_A`AOPIJ}@`Ai@j@e@f@?@A@A@?BA@?@AB?@?B?@?@?B@@?B@@?@@B@@@@TVb@d@TV@B@B@B@B@B?B@B?BLZJNNNLHRLf@`@`@X`@VRLHF`@TTLLFJRBN@NAJADERCFcAhBc@j@s@~@CB@@Z^BBx@zAd@|@??@@Z^x@bADDfA~@b@^LTJRZr@T`A@FF^Jt@t@jD?BBDHHpAtABBFF@@\\n@DNDR@n@SXSXA@INHF\\RRTRTNVLVLVLVNTPRPRRPTN^Tj@ZXNJBZJXHr@Vz@Vh@JTBNBRBVBZ@\\?f@AL?XC^EZEVGZIXIPGb@O^OVOPKTKPMRO^UTSFEFILQJQHO`@m@LQLQLQLWJSLa@R{@Ja@LYLWLQJMTWTONMRIj@UfOgGdSgIrh@cTlAg@dBm@jA_@bA[h@YTQTQZMp@UnAWvAYhASrASfAMx@KZEl@KJAHCFMLMHIHEJEJALAJ?J@LBHDHDh@PP@vDOhE_@lC_@tHkBl@QXQLKLMPW^a@PMTKFATG^CR?f@Ih@Md@U\\W`@_@Z_@X_@dDgFRYbEcGFYDU@W?YIeMAe@A]CUCWG]e@sCCQ?CAQ?]AO?W?CAAAI?I?MDKDIDCBCBABABAD?FAF?H@HDFDDDDH@H@@TBRDP@b@@|@@@?jAGv@Iv@K|A[XMJE^StAu@b@UFEZQ\\Od@Sd@OzAa@f@OjAQ^ERAb@Av@CVA^AfA?dD@j@?jE@z@Eh@@H?N?TBfA?l@@fBBhE@J?PCTETGFC`@OPGNEx@C~@BX@J@PBNJlAXRDP@zBB|EEjI@j@?bEBT?TAf@G^G\\Kl@WJGp@g@l@k@^i@R[`@iANq@Hk@@a@`@eX?eABS?CAM@MDMFIHIFCLCL?LBJHDBf@LjDrAVJ\\HNXENAH@H@FHh@N`APrADPVIf@IMBYDWHd@~CBBB@D@D?HA@?l@QBANGLIJGTM\\WJKLOFEHCDALAF?DCFG@I@MDKDMHIHGFCJCN?L?L@NDHBHDRPTTDDBALKDGFG?GAMICI?CBAB@BPTEFQLPRNVFLHV?FBN@T?PCNCDGJGFGBKDM@K?OAMCIAKEMGQKOMOMOUOUKUACEMEGECICC?C?E?G@GFQNQNOJQJMJ`@|A",
+          departures: [
+            { time: '07:15', tag: 'MS-1', days: 'weekday' },
+            { time: '07:20', tag: 'MS-2', days: 'weekday' },
+            { time: '07:45', tag: 'MS-3', days: 'weekday' },
+            '08:00',
+            { time: '08:15', tag: 'MS-4', days: 'weekday' },
+            { time: '08:25', tag: 'MS-5', days: 'weekday' },
+            '08:30',
+            { time: '08:35', tag: 'MS-7', days: 'weekday' },
+            '09:00', '09:30', '10:15', '11:00', '12:00', '12:30',
+            '13:30', '14:15', '14:45', '15:30', '16:00', '16:45',
+            '17:40', '18:00',
+            { time: '18:10', tag: 'MS-8', days: 'daily' },
+            '18:45', '19:30', '20:30',
+          ],
+          stops: [
+            { code: 'M1', name: 'One Oasis (Lower-Right Bus Bay)', cn: '金峰南岸 (紫荊街右下角巴士站發車)', coords: [22.12716, 113.55726] },
+            { code: 'M2', name: 'Grand Oasis (Lot 8)', cn: '金峰名鑄 (地段八・榕樹街)', coords: [22.12922, 113.55585] },
+            { code: 'M3', name: 'Wynn Macau', cn: '永利澳門 (仙德麗街)', coords: [22.18790, 113.54680] },
+            { code: 'M4', name: 'New Yaohan / S. Agostinho', cn: '新八佰伴 / 巴掌圍 (只落客)', coords: [22.19100, 113.54040], note: 'S. Agostinho Drop-off (22.1906, 113.5388)' },
+            { code: 'M5', name: 'Veranda', cn: '南岸都匯 (10:00後)', coords: [22.12935, 113.55720], note: 'Departures after 10:00' },
+            { code: 'M6', name: 'One Oasis (Lower-Right Return)', cn: '金峰南岸 (紫荊街右下角回程)', coords: [22.12724, 113.55733] },
+            { code: 'M7', name: 'Sky Oasis (Lot 7)', cn: '金峰名匯 (地段七)', coords: [22.12845, 113.55635] },
+          ],
+        },
+      ],
+
+      spots: [
+        {
+          id: 'mou-sam-taipa',
+          name: 'Mou Sam Noodle House (Taipa)',
+          cn: '武三廣潮福粉麵食館 (氹仔南新花園)',
+          emoji: '🦪',
+          category: 'noodles',
+          isNew: true,
+          zone: 'T1',
+          zoneLabel: 'Taipa • T1 / C1',
+          rating: '4.6',
+          coords: [22.15801, 113.54961],
+          shuttleTip: 'Take T1 to Central da Taipa Park (T5) or Supreme Flower City (T6), then walk ~5–6 mins west along Av. de Kwong Tung to Nam San Garden Block 6 (#132).',
+          busRoute: 'T1',
+          address: 'Shop L, G/F, Block 6, Nam San Garden, 132 Av. de Kwong Tung (澳門氹仔廣東大馬路116A–142F號南新花園第六座地下L座・132號門牌), Taipa',
+          hours: 'Tue–Sun 10:00 – 20:00 (Closed Mon)',
+          dishes: ['肉碎蠔仔米粉 (Oyster & Minced Pork Rice Vermicelli)', '雙丸貴刁 / 豬雜米 (Twin Meatball Kway Teow / Pork Offal)', '秘製酸辣辣椒圈・牛腩腸粉 (Pickled Chili Rings & Brisket Cheong Fun)'],
+          description: 'Beloved Taipa local hideaway packed with Macau residents at mealtimes! Famous for sweet pork-bone broth loaded with plump oysters, bouncy handmade meatballs, pork offal, and their addictive house-pickled sour-spicy chili rings (酸辣辣椒圈).',
+          image: 'https://images.unsplash.com/photo-1555126634-323283e090fa?auto=format&fit=crop&w=900&q=80',
+          videoId: '57SLZGkymL0',
+          videoTitle: '【澳門篇】廣潮福粉麵食館｜大大碗肥蠔豬骨湯粉麵！',
+        },
+        {
+          id: 'wai-kei-beef-offal',
+          name: 'Wai Kei Curry Beef Offal',
+          cn: '威記牛什小食 (永樂大戲院旁)',
+          emoji: '🍲',
+          category: 'street-food',
+          isNew: true,
+          zone: 'M1',
+          zoneLabel: 'Peninsula • M1/M2',
+          rating: '4.6',
+          coords: [22.20248, 113.54281],
+          shuttleTip: 'Take M1/M2 to New Yaohan (M4), then walk ~15 mins north past Senado Square to Cinema Alegria (永樂戲院), or a quick 5-min taxi for late-night supper.',
+          busRoute: 'M1',
+          address: 'G/F, Edif. Kin Heng, 99A Estrada do Repouso (澳門新橋鏡湖馬路99A號建興大廈地下・近永樂戲院), Macau Peninsula',
+          hours: 'Daily 16:40 – 04:30 (Takeaway & Late-Night Supper)',
+          dishes: ['濃香咖喱牛什 / 牛雜 (Thick Curry-Braised Beef Offal)', '清甜入味白蘿蔔 (Broth-Simmered White Radish)', '索汁炸豆皮・牛肚牛腸烏冬 (Beancurd Skin & Tripe Udon)'],
+          description: 'Legendary local late-night takeaway stall steps from Cinema Alegria (永樂戲院). Locals queue around the corner for their rich, velvety curry-braised beef offal (牛肚、牛腸、牛肺), ultra-sweet white radish (白蘿蔔), and sauce-soaked beancurd skin (炸豆皮).',
+          image: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=900&q=80',
+          videoId: 'H-RfqSQomYQ',
+          videoTitle: '【澳門美食探店】威記牛雜小食丨永樂70年牛雜老字號丨可能係全澳門最好食牛雜',
+        },
+        {
+          id: 'hampton-court-londoner',
+          name: 'Hampton Court Buffet (Londoner Grand)',
+          cn: '漢普閣自助餐 (澳門倫敦人名匯2樓)',
+          emoji: '🦞',
+          category: 'buffet',
+          isNew: true,
+          zone: 'C1',
+          zoneLabel: 'Cotai Buffet • C1',
+          rating: '4.9',
+          coords: [22.14490, 113.56550],
+          shuttleTip: 'Take C1 to Parisian (C4) or Venetian (C5), then walk 4 mins via the air-conditioned skybridge into Londoner Grand Level 2.',
+          busRoute: 'C1',
+          address: 'Level 2, Londoner Grand, The Londoner Macao (澳門倫敦人名匯2樓), Cotai',
+          hours: 'Daily Brunch/Tea & Dinner 17:30 – 22:30 (Fri–Sun to 23:00)',
+          dishes: ['蒜蓉粉絲蒸波士頓龍蝦 (Steamed Boston Lobster)', '燕窩魚子醬・佛跳牆 (Bird\'s Nest, Caviar & Buddha Jumps Over the Wall)', '香煎鵝肝・黑椒炒蟹・老虎斑 (Foie Gras, Pepper Crab & Tiger Grouper)'],
+          description: 'Macau\'s ultra-luxe "buffet ceiling" inside Londoner Grand! Guide highlights: Brunch ~¥520/2 (燕窩+魚子醬), Afternoon Tea + Cocktail ~¥300/2, Dinner ~¥750/pax featuring made-to-order Boston lobster, hairy crab, tiger grouper, foie gras & Buddha Jumps Over the Wall.',
+          image: 'https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=900&q=80',
+          videoId: 'haq-8ggf_pU',
+          videoTitle: '人均$1000倫敦人漢普閣：即叫即煮海鮮、佛跳牆、魚子醬、龍蝦、乳豬！',
+        },
+        {
+          id: 'le-buffet-parisian',
+          name: 'Le Buffet (The Parisian Macao)',
+          cn: '巴黎人自助餐 (澳門巴黎人1樓)',
+          emoji: '🍾',
+          category: 'buffet',
+          isNew: true,
+          zone: 'C1',
+          zoneLabel: 'Cotai Buffet • C1',
+          rating: '4.5',
+          coords: [22.14363, 113.56168],
+          shuttleTip: 'Direct stop on C1! Hop right off at Parisian Macau (C4) and head to Level 1, Shop 3100.',
+          busRoute: 'C1',
+          address: 'Shop 3100, Level 1, The Parisian Macao (澳門巴黎人1樓3100號), Cotai',
+          hours: 'Daily Breakfast/Brunch 07:00 – 13:00, Dinner 18:00 – 22:00',
+          dishes: ['芝士焗波士頓龍蝦任食 (Unlimited Baked Cheese Lobster)', '法式香煎鵝肝・雪蟹腳 (Pan-Seared French Foie Gras & Snow Crab)', '法式旋轉木馬甜品吧 (French Patisserie & Dessert Carousel)'],
+          description: 'Theatrical French palace-style buffet with live cooking stations right at the Parisian stop. Guide highlights: Brunch ~¥450/2 (龍蝦不限量) and Dinner ~¥550/pax with unlimited Boston lobster, fresh seafood tower, and French pastries.',
+          image: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=80',
+          videoId: 'Ts9T_VlTlRw',
+          videoTitle: '澳門巴黎人自助餐晚餐實測2026｜Le Buffet Review',
+        },
+        {
+          id: 'spotlight-studio-city',
+          name: 'Spotlight Buffet (Studio City)',
+          cn: '星滙餐廳自助餐 (新濠影滙明星滙2樓)',
+          emoji: '🦀',
+          category: 'buffet',
+          isNew: true,
+          zone: 'C1',
+          zoneLabel: 'Cotai Buffet • C1',
+          rating: '4.4',
+          coords: [22.14120, 113.56085],
+          shuttleTip: 'Closest luxury buffet to One Oasis (just 3 km)! Take C1 to Lotus LRT Station (C3) and walk straight into Studio City Celebrity Tower Level 2.',
+          busRoute: 'C1',
+          address: 'Shop 2113, Level 2, Celebrity Tower, Studio City Macau (新濠影滙明星滙2樓2113號), Cotai',
+          hours: 'Daily 07:00–10:30, 12:00–15:00, 18:00–22:00',
+          dishes: ['即開生蠔・清蒸波士頓龍蝦 (Fresh Oysters & Steamed Lobster)', '即切黃鰭吞拿魚刺身・雪蟹腳 (Live-Carved Tuna Sashimi & Snow Crab)', '巴西窯烤牛扒・大連鮮鮑魚 (Churrasco Steak & Fresh Abalone)'],
+          description: 'Best-value seafood & lobster buffet on the Cotai Strip! Guide highlights: Breakfast ~¥268/2 and Dinner ~¥350/pax with unlimited Boston lobster, live-carved yellowfin tuna, churrasco BBQ grill, and fresh oysters.',
+          image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80',
+          videoId: '2x7RcHAZ2JQ',
+          videoTitle: '澳門4小時任食蒸龍蝦 鮑魚 即開生蠔｜新濠影滙酒店星匯餐廳自助晚餐',
+        },
+        {
+          id: 'grand-buffet-glp',
+          name: 'The Grand Buffet (Grand Lisboa Palace)',
+          cn: '上葡京・自助山 (澳門上葡京西翼3樓)',
+          emoji: '🦪',
+          category: 'buffet',
+          isNew: true,
+          zone: 'C1',
+          zoneLabel: 'Cotai East Buffet • C1',
+          rating: '4.4',
+          coords: [22.14418, 113.57403],
+          shuttleTip: 'Take C1 to Lotus LRT (C3) or Venetian (C5), then transfer via a 5-min taxi or free Cotai resort shuttle east to Grand Lisboa Palace.',
+          busRoute: 'C1',
+          address: 'Shop 308, Level 3, West Wing, Grand Lisboa Palace (澳門上葡京西翼3樓308號), Cotai',
+          hours: 'Daily 07:00–10:30, 12:00–15:00, 18:00–22:00 (Sat–Sun from 17:30)',
+          dishes: ['即點即煮生猛龍蝦・鮮活海鮮 (Made-to-Order Live Lobster & Seafood)', '即開生蠔・脆皮燒乳豬 (Fresh Oysters & Crispy Roast Suckling Pig)', '環球18國美饌・東南亞熱炒 (18-Cuisine Stations & Southeast Asian Wok)'],
+          description: 'Macau\'s largest buffet hall featuring over 18 live cooking stations and an outdoor BBQ terrace. Guide highlight: Dinner ~¥620/pax (龍蝦+生蠔，菜品最多) with live-cooked seafood, roast suckling pig, Peking duck, and Asian street specialties.',
+          image: 'https://images.unsplash.com/photo-1544148103-0773bf10d330?auto=format&fit=crop&w=900&q=80',
+          videoId: '87aH7Hehhyk',
+          videoTitle: '【澳門吃到飽】開箱澳門最大自助餐「自助山」！活龍蝦、燒乳豬無限任食',
+        },
+        {
+          id: 'panpan-bakery',
+          name: 'PANPAN Dessert & Coffee',
+          cn: 'PANPAN甜品咖啡店',
+          emoji: '🥐',
+          category: 'bakery',
+          isNew: true,
+          zone: 'M1',
+          zoneLabel: 'Peninsula • M1/M2',
+          rating: '4.7',
+          coords: [22.19660, 113.53960],
+          shuttleTip: "Take M1/M2 to New Yaohan (M4), then walk ~10 mins past Senado Square to the bright-yellow shop near Ruins of St. Paul's.",
+          busRoute: 'M1',
+          address: '77-A Rua das Estalagens (草堆街77-A號), Macau Peninsula',
+          hours: 'Daily 10:00 – 19:00',
+          dishes: ['Black Sesame Basque Tart', 'Caramel Lava Egg Tart', 'Lime Tonic Coffee'],
+          description: "Cult-favorite yellow-fronted specialty tart & coffee shop 3 minutes from the Ruins of St. Paul's. Famous for its deeply roasted Black Sesame Basque tart and molten caramel custard tarts.",
+          image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80',
+          videoId: '46uJP2_lMF4',
+          videoTitle: '【澳門美食】澳門13家必吃美食大集合！蛋塔、雞蛋仔、牛雜一次吃爆',
+        },
+        {
+          id: 'being-canteen',
+          name: 'Being Canteen',
+          cn: 'Being Canteen 氹仔早午餐',
+          emoji: '🥗',
+          category: 'brunch',
+          isNew: true,
+          zone: 'T1',
+          zoneLabel: 'Taipa • T1 / C1',
+          rating: '4.3',
+          coords: [22.15880, 113.55820],
+          shuttleTip: 'Hop off T1 (T4) or C1 (C7) at Garden of Flower City, then walk 3 minutes north to Av. Dr. Sun Yat Sen.',
+          busRoute: 'T1',
+          address: '660 Av. Dr. Sun Yat Sen, Chun Hong Garden (孫逸仙博士大馬路660號), Taipa',
+          hours: 'Daily 08:00 – 21:00',
+          dishes: ['Melbourne Orange Iced Latte', 'Grilled Steak Rice Bowl', 'Seafood Tomato Risotto'],
+          description: 'Bright, high-value Taipa brunch café loved by locals for generous warm grain bowls, roasted veggies, and its signature layered Melbourne Orange Iced Latte.',
+          image: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=900&q=80',
+          videoId: 'BzP8p9jdpBc',
+          videoTitle: 'Tried Macau’s BEST Street Food! 🇲🇴 TAIPA Village Food Walking Tour 4K',
+        },
+        {
+          id: 'flat-iron-steak',
+          name: 'Flat Iron Steak & TLF',
+          cn: 'Flat Iron Steak 澳門新濠影滙',
+          emoji: '🥩',
+          category: 'dining',
+          isNew: true,
+          zone: 'C1',
+          zoneLabel: 'Cotai • C1',
+          rating: '4.8',
+          coords: [22.14080, 113.56040],
+          shuttleTip: 'Super close to One Oasis (just 3 km)! Take C1 to Lotus LRT Station (C3) and walk straight into Studio City Level 1.',
+          busRoute: 'C1',
+          address: 'Shop 1078 & 1079, Level 1, Studio City Macau, Cotai',
+          hours: 'Sun–Thu 12:00 – 22:00, Fri–Sat 12:00 – 23:00',
+          dishes: ['230g US Flat Iron Steak', 'Wagyu Beef Lasagna', 'Truffle Fries'],
+          description: 'Sleek steakhouse & lasagna bar inside Studio City serving sizzling prime flat iron steaks, crispy beef-tallow fries, and rich layered lasagnas at great Cotai value.',
+          image: 'https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=900&q=80',
+          videoId: 'DgsxZdMK76Q',
+          videoTitle: '【澳門🇲🇴】在地人帶路澳門5大必吃隱藏美食｜Macao Food Tour',
+        },
+        {
+          id: 'tip-kei-curry',
+          name: 'Tip Kei Curry (Nicholas Tse Spot)',
+          cn: '疊記咖喱 (謝霆鋒探店)',
+          emoji: '🍛',
+          category: 'street-food',
+          isNew: true,
+          zone: 'T1',
+          zoneLabel: 'Taipa • T1 / C1',
+          rating: '4.5',
+          coords: [22.15385, 113.55695],
+          shuttleTip: 'Take C1 to Pai Kok / Galaxy (C6) or T1 to Flower City (T4), then stroll into Taipa Village.',
+          busRoute: 'T1',
+          address: 'Taipa Village & Polytec Garden (澳門疊記咖喱)',
+          hours: 'Daily 11:30 – 22:00',
+          dishes: ['Signature Curry Beef Offal (咖喱牛雜)', 'Braised Beef Brisket Noodles', 'Secret Chili Oil'],
+          description: 'Legendary 77-year-old Macau curry institution famously visited by Nicholas Tse (謝霆鋒). Known for slow-braised beef tripe, tendon, and fragrant Macanese curry chili sauce.',
+          image: 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=900&q=80',
+          videoId: '46uJP2_lMF4',
+          videoTitle: '【澳門美食】澳門必吃牛雜與街頭小吃攻略',
+        },
+        {
+          id: '3345-coffee-vinyl',
+          name: '3345 Coffee & Vinyl',
+          cn: '叁叁｜肆伍 唱片咖啡店',
+          emoji: '💿',
+          category: 'cafe',
+          isNew: true,
+          zone: 'COLOANE',
+          zoneLabel: 'Coloane • Near One Oasis',
+          rating: '4.8',
+          coords: [22.11805, 113.55150],
+          shuttleTip: 'Only a 4-minute taxi or 15-minute scenic stroll from One Oasis into historic Coloane Village!',
+          busRoute: 'T1',
+          address: '11 Rua dos Negociantes (路環客商街11號), Coloane Village',
+          hours: 'Daily 11:00 – 19:00',
+          dishes: ['Hand-Drip Single Origin', 'Dirty Latte', 'Vinyl Listening Session (2F)'],
+          description: "Macau's first vinyl record coffee shop! Enjoy serene warm-wood specialty coffee on the 1st floor, then head upstairs to a floor-to-ceiling wall of classic & cat-themed vinyl records.",
+          image: 'https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=900&q=80',
+          videoId: 'zGxWROr1HZg',
+          videoTitle: 'Macau Street FOOD TOUR & Hidden Gems',
+        },
+        {
+          id: 'lord-stow-coloane',
+          name: "Lord Stow's Bakery (Original)",
+          cn: '安德魯餅店 (路環總店)',
+          emoji: '🥧',
+          category: 'bakery',
+          zone: 'COLOANE',
+          zoneLabel: 'Coloane • Near One Oasis',
+          rating: '4.6',
+          coords: [22.11855, 113.55195],
+          shuttleTip: 'Right down the road from One Oasis! Just a 4-min ride or pleasant walk to Coloane Village square.',
+          busRoute: 'T1',
+          address: '1 Rua do Tassara, Coloane Town Square',
+          hours: 'Daily 07:00 – 21:00',
+          dishes: ['Original Portuguese Egg Tart', 'Apple Strudel', 'Iced Coffee'],
+          description: 'The historic 1989 birthplace of the Macanese Portuguese egg tart. Grab warm caramelized custard tarts fresh from the oven by the quiet Coloane waterfront.',
+          image: 'https://images.unsplash.com/photo-1621303837174-89787a7d4729?auto=format&fit=crop&w=900&q=80',
+          videoId: '46uJP2_lMF4',
+          videoTitle: '【澳門美食】安德魯蛋塔與經典葡撻評比',
+        },
+        {
+          id: 'fernandos-hac-sa',
+          name: "Fernando's Restaurant",
+          cn: '法蘭度餐廳 (黑沙海灘)',
+          emoji: '🍗',
+          category: 'dining',
+          zone: 'COLOANE',
+          zoneLabel: 'Coloane • Near One Oasis',
+          rating: '4.2',
+          coords: [22.12130, 113.57180],
+          shuttleTip: 'Short 6-minute taxi ride east from One Oasis along Estrada de Hac Sa.',
+          busRoute: 'T1',
+          address: '9 Praia de Hac Sa, Coloane',
+          hours: 'Daily 12:00 – 21:30',
+          dishes: ['Roast Suckling Pig', 'Clams in Garlic & Olive Oil', 'Red Sangria'],
+          description: "Macau's most famous rustic beachside Portuguese tavern tucked behind Hac Sa black-sand beach. Expect crispy wood-oven bread, sizzling garlic clams, and cold jugs of sangria.",
+          image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=80',
+          videoId: 'fxDrHwLkLNk',
+          videoTitle: '[Macao] Tasty Macau | Portuguese Food & Unique Cuisine',
+        },
+        {
+          id: 'broadway-food-street',
+          name: 'Broadway Food Street',
+          cn: '百老匯美食街',
+          emoji: '🍢',
+          category: 'street-food',
+          zone: 'T1',
+          zoneLabel: 'Cotai/Taipa • T1',
+          rating: '4.3',
+          coords: [22.14753, 113.55226],
+          shuttleTip: 'Direct stop on T1! Hop off right at Broadway Macau (T3).',
+          busRoute: 'T1',
+          address: 'Broadway Macau, Av. Marginal Flor de Lotus, Cotai',
+          hours: 'Daily 11:00 – 23:00',
+          dishes: ['Claypot Rice', 'Cheung Chau Mango Mochi', 'Portuguese Grilled Skewers'],
+          description: 'Open-air hawker-style promenade with over 40 famous Macanese and Asian street food stalls, Michelin-listed local eateries, and live evening performances.',
+          image: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=80',
+          videoId: 'BzP8p9jdpBc',
+          videoTitle: 'Tried Macau’s BEST Street Food! 🇲🇴 TAIPA Village Food Walking Tour 4K',
+        },
+        {
+          id: 'lord-stow-venetian',
+          name: "Lord Stow's Bakery (Venetian)",
+          cn: '安德魯餅店 (威尼斯人店)',
+          emoji: '🍮',
+          category: 'bakery',
+          zone: 'C1',
+          zoneLabel: 'Cotai • C1',
+          rating: '4.4',
+          coords: [22.14840, 113.56020],
+          shuttleTip: 'Take C1 straight to The Venetian Macau (C5), then head up to the Grand Canal Shoppes.',
+          busRoute: 'C1',
+          address: 'Shop 870, Grand Canal Shoppes, The Venetian Macao',
+          hours: 'Daily 10:00 – 22:30',
+          dishes: ['Fresh Portuguese Egg Tarts', 'Earl Grey Tea', 'Sausage Roll'],
+          description: "Skip the trek when it's raining—enjoy Lord Stow's iconic flaky, blistered egg tarts right alongside the indoor Venetian canals.",
+          image: 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=900&q=80',
+          videoId: '46uJP2_lMF4',
+          videoTitle: '【澳門美食】澳門13家必吃美食大集合',
+        },
+        {
+          id: 'tai-lei-loi-kei',
+          name: 'Tai Lei Loi Kei',
+          cn: '大利來記豬扒包',
+          emoji: '🥪',
+          category: 'street-food',
+          zone: 'T1',
+          zoneLabel: 'Taipa • T1 / C1',
+          rating: '4.1',
+          coords: [22.15410, 113.55620],
+          shuttleTip: 'Take C1 to Pai Kok / Galaxy (C6) or T1 to Flower City (T4), then walk 5 mins to Rua do Cunha.',
+          busRoute: 'T1',
+          address: '35 Rua Correia da Silva, Taipa Village',
+          hours: 'Daily 08:00 – 18:00',
+          dishes: ['Bone-in Pork Chop Bun', 'Curry Fish Balls', 'Silk-Stocking Milk Tea'],
+          description: "Macau's quintessential pork chop bun spot in Old Taipa Village—marinated crispy fried pork chop tucked inside a crusty Portuguese papo-seco bun.",
+          image: 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=900&q=80',
+          videoId: 'BzP8p9jdpBc',
+          videoTitle: 'Tried Macau’s BEST Street Food! 🇲🇴 TAIPA Village Food Walking Tour 4K',
+        },
+        {
+          id: 'sei-kee-cafe',
+          name: 'Sei Kee Café (Taipa)',
+          cn: '世記咖啡 (氹仔外賣店)',
+          emoji: '☕',
+          category: 'cafe',
+          zone: 'T1',
+          zoneLabel: 'Taipa • T1 / C1',
+          rating: '4.3',
+          coords: [22.15340, 113.55640],
+          shuttleTip: 'Take C1 to Pai Kok (C6) or T1 to Flower City (T4) — 4-minute stroll to Largo dos Bombeiros.',
+          busRoute: 'T1',
+          address: '1 Largo dos Bombeiros, Taipa Village',
+          hours: 'Daily 10:30 – 18:30',
+          dishes: ['Claypot Charcoal Coffee', 'Thick Scrambled Egg & Pork Chop Bun', 'Peanut Butter Toast'],
+          description: 'Famous for brewing coffee in traditional claypots over charcoal for a silky, bold roast. Pair it with their fluffy thick-egg toast.',
+          image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80',
+          videoId: '40-06hZKaDw',
+          videoTitle: 'Macau Hidden Chinese Street Food Breakfast Market',
+        },
+        {
+          id: 'antonio-taipa',
+          name: 'António Macau',
+          cn: '安東尼奧餐廳',
+          emoji: '🍷',
+          category: 'dining',
+          zone: 'T1',
+          zoneLabel: 'Taipa • T1 / C1',
+          rating: '4.2',
+          coords: [22.15390, 113.55710],
+          shuttleTip: 'Hop off C1 at Pai Kok (C6) or T1 at Flower City (T4) and walk into cobbled Taipa Village.',
+          busRoute: 'T1',
+          address: '18 Rua dos Clérigos, Taipa Village',
+          hours: 'Daily 11:00 – 22:00',
+          dishes: ['Bacalhau à Brás', 'Flambéed Chouriço', 'Portuguese Seafood Rice'],
+          description: 'Michelin-recommended fine Portuguese restaurant with blue-and-white azulejo tiles, tableside flambéed chorizo, and warm hospitality.',
+          image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80',
+          videoId: '_UcL4fBfB2o',
+          videoTitle: 'Taipa Village Portuguese & Macanese Food Tour | Macau',
+        },
+        {
+          id: 'margarets-cafe',
+          name: "Margaret's Café e Nata",
+          cn: '瑪嘉烈蛋撻店',
+          emoji: '🧁',
+          category: 'bakery',
+          zone: 'M1',
+          zoneLabel: 'Peninsula • M1/M2',
+          rating: '4.2',
+          coords: [22.19120, 113.54140],
+          shuttleTip: 'Take M1/M2 to New Yaohan (M4) — only a 2-minute walk across the street!',
+          busRoute: 'M1',
+          address: '17B Rua do Comandante Mata e Oliveira, Macau Peninsula',
+          hours: 'Mon–Tue, Thu–Sun 08:30 – 16:30 (Closed Wed)',
+          dishes: ['Crispy Portuguese Egg Tart', 'Iced Lemon Tea', 'Yogurt'],
+          description: "Tucked in an alley steps from New Yaohan, Margaret's serves ultra-crispy puff pastry egg tarts with rich, creamy caramelized custard.",
+          image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80',
+          videoId: '46uJP2_lMF4',
+          videoTitle: '【澳門美食】澳門13家必吃美食大集合！',
+        },
+        {
+          id: 'wong-chi-kei',
+          name: 'Wong Chi Kei',
+          cn: '黃枝記粥麵 (議事亭前地)',
+          emoji: '🍜',
+          category: 'dining',
+          zone: 'M1',
+          zoneLabel: 'Peninsula • M1/M2',
+          rating: '4.1',
+          coords: [22.19370, 113.53980],
+          shuttleTip: 'Take M1/M2 to New Yaohan (M4), then walk 6 minutes north to Senado Square.',
+          busRoute: 'M1',
+          address: '17 Largo do Senado, Macau Peninsula',
+          hours: 'Daily 08:30 – 23:00',
+          dishes: ['Bamboo-Pole Shrimp Roe Noodles', 'Wonton Noodle Soup', 'Water Crab Congee'],
+          description: 'Iconic 1946 Cantonese noodle house overlooking Senado Square, prized for springy handmade bamboo-pole egg noodles dusted with savory shrimp roe.',
+          image: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=80',
+          videoId: 'DgsxZdMK76Q',
+          videoTitle: '【澳門🇲🇴】在地人帶路澳門5大必吃隱藏美食｜超狂水蟹粥',
+        },
+        {
+          id: 'wing-lei-wynn',
+          name: 'Wing Lei (Wynn Macau)',
+          cn: '永利軒 (米芝蓮二星)',
+          emoji: '🥟',
+          category: 'fine-dining',
+          zone: 'M1',
+          zoneLabel: 'Peninsula • M1/M2',
+          rating: '4.5',
+          coords: [22.18820, 113.54770],
+          shuttleTip: 'Direct stop on M1/M2! Step right off the shuttle at Wynn Macau (M3).',
+          busRoute: 'M1',
+          address: 'G/F, Wynn Macau, Rua Cidade de Sintra',
+          hours: 'Mon–Sat 11:30–15:00, 18:00–23:00; Sun 10:30–15:30',
+          dishes: ['Crispy Barbecue Pork (叉燒)', 'Crystal Shrimp Dumplings', 'Snow-Capped Char Siu Bao'],
+          description: 'Two-Michelin-starred Cantonese dining hall famous for its shimmering crystal dragon sculpture and exquisite handcrafted dim sum.',
+          image: 'https://images.unsplash.com/photo-1496116218417-1a781b1c416c?auto=format&fit=crop&w=900&q=80',
+          videoId: 'A6gn1nc3h2E',
+          videoTitle: 'Fine Dining & Best Restaurants in Macau',
+        },
+      ],
+
+      videos: [
+        {
+          videoId: 'haq-8ggf_pU',
+          title: '人均$1000倫敦人漢普閣：即叫即煮海鮮、佛跳牆、魚子醬、龍蝦、乳豬！',
+          channel: 'Alfred Chan',
+          spotId: 'hampton-court-londoner',
+          tag: 'Cotai Luxury Buffet • C1',
+        },
+        {
+          videoId: 'H-RfqSQomYQ',
+          title: '【澳門美食探店】威記牛雜小食丨永樂70年牛雜老字號丨可能係全澳門最好食牛雜',
+          channel: '澳門3.3 (叄點叄食堂)',
+          spotId: 'wai-kei-beef-offal',
+          tag: 'Cinema Alegria Supper • M1/M2',
+        },
+        {
+          videoId: '57SLZGkymL0',
+          title: '【澳門篇】廣潮福粉麵食館｜30蚊起大大碗肥蠔豬骨湯粉麵！',
+          channel: '西DorSi',
+          spotId: 'mou-sam-taipa',
+          tag: 'Taipa Local Noodles • T1',
+        },
+        {
+          videoId: 'BzP8p9jdpBc',
+          title: 'Tried Macau’s BEST Street Food! 🇲🇴 TAIPA Village Food Walking Tour 4K',
+          channel: 'Discovery Walking 4K',
+          spotId: 'tai-lei-loi-kei',
+          tag: 'Taipa Village • T1 / C1',
+        },
+        {
+          videoId: '46uJP2_lMF4',
+          title: '【澳門美食】澳門13家必吃美食大集合！蛋塔、雞蛋仔、牛雜一次吃爆',
+          channel: '紫雨趣旅行',
+          spotId: 'panpan-bakery',
+          tag: 'Egg Tarts & Offal • M1/M2',
+        },
+        {
+          videoId: 'DgsxZdMK76Q',
+          title: '【澳門🇲🇴】別再只吃蛋撻！在地人帶路澳門5大必吃隱藏美食｜水蟹粥',
+          channel: 'Outdoor玩家老尼 Rodney Man',
+          spotId: 'wong-chi-kei',
+          tag: 'Local Hidden Gems • M1/M2',
+        },
+        {
+          videoId: '_UcL4fBfB2o',
+          title: 'Taipa Village Portuguese & Macanese Food Tour | Macau',
+          channel: 'Cooking & Travel with Thet',
+          spotId: 'antonio-taipa',
+          tag: 'Portuguese Cuisine • T1',
+        },
+        {
+          videoId: 'fxDrHwLkLNk',
+          title: '[Macao] Tasty Macau | Portuguese Food & Unique Cuisine',
+          channel: 'ming Worldwide',
+          spotId: 'fernandos-hac-sa',
+          tag: 'Coloane & Taipa',
+        },
+        {
+          videoId: '40-06hZKaDw',
+          title: 'Macau Hidden Chinese Street Food Breakfast Market | 澳門隱世早餐',
+          channel: 'SHOOTANDCHOP',
+          spotId: 'sei-kee-cafe',
+          tag: 'Morning Eats',
+        },
+      ],
+    };
+    // =========================================================================
+    // END APP_CONFIG — GENERIC PROPERTY TRANSIT & LIFESTYLE ENGINE BELOW
+    // =========================================================================
+
+    // Lookup maps derived from APP_CONFIG
+    const ROUTES_BY_ID = Object.fromEntries(APP_CONFIG.routes.map((r) => [r.id, r]));
+    const ROUTE_IDS = APP_CONFIG.routes.map((r) => r.id);
+
+    // Application state
+    let map;
+    let activeBaseLayer = null;
+    let currentMapStyleIdx = 0;
+    const MAP_STYLES = [
+      {
+        name: 'Travel Map',
+        icon: '🎨',
+        artistic: true,
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+        attr: 'Tiles &copy; Esri',
+      },
+      {
+        name: 'Street Map',
+        icon: '🗺️',
+        artistic: false,
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+        attr: 'Tiles &copy; Esri',
+      },
+      {
+        name: 'Satellite',
+        icon: '🛰️',
+        artistic: false,
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        attr: 'Imagery &copy; Esri',
+      },
+    ];
+
+    const routeLayers = {};
+    const routeVisible = {};
+    const routeRoadCoords = {};
+    const stopMarkersByKey = {};
+    const spotMarkersById = {};
+    const lastNextDepKeyByRoute = {};
+    ROUTE_IDS.forEach((id) => {
+      routeLayers[id] = null;
+      routeVisible[id] = true;
+      routeRoadCoords[id] = null;
+      lastNextDepKeyByRoute[id] = null;
+    });
+
+    let spotLayerGroup = null;
+    let spotsVisible = true;
+    let landmarksLayerGroup = null;
+    let landmarksVisible = true;
+
+    let activeRouteId = ROUTE_IDS[0] || null;
+    let currentSpotZoneFilter = APP_CONFIG.zones[0]?.id || 'ALL';
+    let currentModalSpotId = null;
+    let isMobileMapVisible = false;
+
+    // Bus simulator state
+    let busSimMarker = null;
+    let busSimAnimFrame = null;
+
+    // Live GPS tracking state
+    let gpsWatchId = null;
+    let gpsActive = false;
+    let gpsAutoFollow = true;
+    let userGpsMarker = null;
+    let userGpsAccuracyCircle = null;
+    let userCoords = null;
+
+    // Passport reset confirmation state
+    let resetConfirmPending = false;
+    let resetConfirmTimer = null;
+
+    // Passport persistence
+    let stampedSpots = [];
+    try {
+      const saved = localStorage.getItem(APP_CONFIG.property.storageKey);
+      if (saved) stampedSpots = JSON.parse(saved);
+    } catch (e) {
+      stampedSpots = [];
+    }
+
+    function saveStamps() {
+      try {
+        localStorage.setItem(APP_CONFIG.property.storageKey, JSON.stringify(stampedSpots));
+      } catch (e) {
+        // Ignore storage errors in restricted preview sandboxes
+      }
+    }
+
+    // =========================================================================
+    // HELPERS: ESCAPING, POLYLINE DECODER, SCHEDULE NORMALIZATION
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function decodePolyline(str, precision = 5) {
+      let index = 0;
+      let lat = 0;
+      let lng = 0;
+      const coords = [];
+      const factor = Math.pow(10, precision);
+      while (index < str.length) {
+        let b;
+        let shift = 0;
+        let result = 0;
+        do {
+          b = str.charCodeAt(index++) - 63;
+          result |= (b & 0x1f) << shift;
+          shift += 5;
+        } while (b >= 0x20);
+        lat += (result & 1) ? ~(result >> 1) : (result >> 1);
+        shift = 0;
+        result = 0;
+        do {
+          b = str.charCodeAt(index++) - 63;
+          result |= (b & 0x1f) << shift;
+          shift += 5;
+        } while (b >= 0x20);
+        lng += (result & 1) ? ~(result >> 1) : (result >> 1);
+        coords.push([lat / factor, lng / factor]);
+      }
+      return coords;
+    }
+
+    function normalizeDeparture(entry) {
+      if (typeof entry === 'string') {
+        const time = entry.slice(0, 5);
+        const tagMatch = entry.match(/\(([^)]+)\)/);
+        return {
+          time,
+          tag: tagMatch ? tagMatch[1] : null,
+          days: 'daily',
+          label: entry,
+          key: `${time}|${tagMatch ? tagMatch[1] : ''}|daily`,
+        };
+      }
+      const days = entry.days || 'daily';
+      const label = entry.tag ? `${entry.time} (${entry.tag})` : entry.time;
+      return {
+        time: entry.time,
+        tag: entry.tag || null,
+        days,
+        label,
+        key: `${entry.time}|${entry.tag || ''}|${days}`,
+      };
+    }
+
+    function isDepartureActiveOnDay(dep, dayIndex) {
+      // dayIndex: 0 = Sun, 1..5 = Mon..Fri, 6 = Sat
+      if (dep.days === 'weekday') return dayIndex >= 1 && dayIndex <= 5;
+      if (dep.days === 'weekend') return dayIndex === 0 || dayIndex === 6;
+      return true;
+    }
+
+    // =========================================================================
+    // APPLY BRANDING & BUILD CONFIG-DRIVEN UI SHELL
+    // =========================================================================
+    function applyBrandingAndStaticUI() {
+      const { property, ui } = APP_CONFIG;
+      document.title = property.browserTitle || property.title;
+
+      if (property.theme) {
+        const root = document.documentElement.style;
+        if (property.theme.primary) root.setProperty('--brand-primary', property.theme.primary);
+        if (property.theme.accent) root.setProperty('--brand-accent', property.theme.accent);
+        if (property.theme.mapBg) root.setProperty('--map-bg', property.theme.mapBg);
+      }
+
+      document.getElementById('headerIcon').textContent = property.icon;
+      document.getElementById('headerTitle').textContent = property.title;
+      document.getElementById('headerSubtitle').textContent = property.subtitle;
+      document.getElementById('countdownHeaderLabel').textContent = property.countdownHeader;
+
+      document.getElementById('tabLabelSpots').textContent = ui.spotsTabLabel;
+      document.getElementById('tabLabelRoutes').textContent = ui.routesTabLabel;
+      document.getElementById('tabLabelVideos').textContent = ui.videosTabLabel;
+      document.getElementById('tabLabelPassport').textContent = ui.passportTabLabel;
+
+      document.getElementById('videoSectionTitle').textContent = ui.videoSectionTitle;
+      document.getElementById('videoSectionSubtitle').textContent = ui.videoSectionSubtitle;
+
+      document.getElementById('passportTitleLabel').textContent = ui.passportTitle;
+      document.getElementById('passportSubtitle').innerHTML = ui.passportPrompt;
+      document.getElementById('modalDirectionsHeader').textContent = property.directionsHeader;
+      document.getElementById('modalDishesHeader').textContent = ui.dishesLabel;
+
+      buildZoneFilterPills();
+      buildRouteSelectorButtons();
+      buildMapLayerControls();
+      buildQuickZoomButtons();
+      initLiveCountdownBanner();
+    }
+
+    function buildZoneFilterPills() {
+      const container = document.getElementById('zoneFilterContainer');
+      container.innerHTML = APP_CONFIG.zones
+        .map((z, idx) => `
+          <button
+            onclick="filterSpots('${escapeHtml(z.id)}')"
+            data-zone="${escapeHtml(z.id)}"
+            class="zone-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition ${
+              idx === 0 ? 'bg-brandPrimary text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }"
+          >
+            ${escapeHtml(z.label)}
+          </button>
+        `)
+        .join('');
+    }
+
+    function buildRouteSelectorButtons() {
+      const grid = document.getElementById('routeSelectorGrid');
+      const cols = Math.min(Math.max(APP_CONFIG.routes.length, 1), 3);
+      grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+      grid.innerHTML = APP_CONFIG.routes
+        .map((r) => `
+          <button
+            onclick="selectRoutePanel('${escapeHtml(r.id)}')"
+            id="routeBtn-${escapeHtml(r.id)}"
+            class="py-2 px-2 rounded-xl font-bold text-xs border-2 transition"
+          >
+            ${escapeHtml(r.shortLabel)}<br />
+            <span class="text-[10px] font-normal opacity-85">${escapeHtml(r.localName || '')}</span>
+          </button>
+        `)
+        .join('');
+      styleRouteSelectorButtons();
+    }
+
+    function styleRouteSelectorButtons() {
+      APP_CONFIG.routes.forEach((r) => {
+        const btn = document.getElementById(`routeBtn-${r.id}`);
+        if (!btn) return;
+        const active = r.id === activeRouteId;
+        if (active) {
+          btn.style.backgroundColor = r.color;
+          btn.style.borderColor = r.color;
+          btn.style.color = '#ffffff';
+          btn.className = 'py-2 px-2 rounded-xl font-bold text-xs border-2 shadow-sm transition';
+        } else {
+          btn.style.backgroundColor = '#ffffff';
+          btn.style.borderColor = '#e2e8f0';
+          btn.style.color = '#334155';
+          btn.className = 'py-2 px-2 rounded-xl font-bold text-xs border-2 hover:border-slate-400 transition';
+        }
+      });
+    }
+
+    function buildMapLayerControls() {
+      const container = document.getElementById('mapLayerControls');
+      const routeButtons = APP_CONFIG.routes
+        .map((r) => `
+          <button
+            onclick="toggleRouteLayer('${escapeHtml(r.id)}')"
+            id="mapToggle-${escapeHtml(r.id)}"
+            style="background-color:${r.color};border-color:${r.color};color:#ffffff;"
+            class="pointer-events-auto flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold shadow-md border-2 transition"
+          >
+            <span class="w-2 h-2 rounded-full bg-white"></span> ${escapeHtml(r.shortLabel)}
+          </button>
+        `)
+        .join('');
+
+      container.innerHTML = `
+        ${routeButtons}
+        <button
+          onclick="toggleSpotsLayer()"
+          id="mapToggle-SPOTS"
+          class="pointer-events-auto flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold shadow-md border-2 border-amber-500 bg-amber-500 text-white transition"
+        >
+          ${escapeHtml(APP_CONFIG.ui.spotsToggleLabel)}
+        </button>
+        <button
+          onclick="toggleLandmarksLayer()"
+          id="mapToggle-LANDMARKS"
+          class="pointer-events-auto flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold shadow-md border-2 border-brandPrimary bg-brandPrimary text-white transition"
+          title="Toggle landmarks, bridges & transit overlays"
+        >
+          ${escapeHtml(APP_CONFIG.ui.landmarksToggleLabel)}
+        </button>
+        <button
+          onclick="cycleMapStyle()"
+          id="mapStyleBtn"
+          class="pointer-events-auto flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold shadow-md border border-slate-300 bg-white/95 hover:bg-white text-slate-700 transition"
+          title="Switch Travel Map / Street Map / Satellite style"
+        >
+          🎨 Travel Map
+        </button>
+      `;
+    }
+
+    function buildQuickZoomButtons() {
+      const container = document.getElementById('quickZoomControls');
+      const zoneButtons = (APP_CONFIG.map.quickZones || [])
+        .map((qz) => `
+          <button
+            onclick="focusZone('${escapeHtml(qz.id)}')"
+            style="color:${qz.textColor || '#334155'};"
+            class="bg-white/95 hover:bg-white font-bold text-[11px] px-3 py-2 rounded-xl shadow-md border border-slate-200 transition text-left"
+          >
+            ${escapeHtml(qz.label)}
+          </button>
+        `)
+        .join('');
+
+      container.innerHTML = `
+        <button
+          onclick="toggleGpsTracking()"
+          id="gpsToggleBtn"
+          class="bg-white/95 hover:bg-white text-blue-700 font-extrabold text-[11px] px-3 py-2 rounded-xl shadow-md border-2 border-blue-200 flex items-center justify-center gap-1.5 transition"
+          title="Start or stop real-time GPS tracking"
+        >
+          <i class="fa-solid fa-location-crosshairs"></i>
+          <span id="gpsBtnText">Live GPS</span>
+        </button>
+        ${zoneButtons}
+      `;
+    }
+
+    // =========================================================================
+    // INITIALIZE LEAFLET MAP, BASEMAPS, LANDMARKS & PRE-BAKED/CACHED ROUTES
+    // =========================================================================
+    function initMap() {
+      map = L.map('mainMap', {
+        center: APP_CONFIG.map.defaultCenter,
+        zoom: APP_CONFIG.map.defaultZoom,
+        zoomControl: false,
+      });
+
+      L.control.zoom({ position: 'bottomleft' }).addTo(map);
+      applyMapStyle(0);
+
+      buildLandmarksOverlay();
+
+      // Build all shuttle routes: use pre-baked polyline immediately if available, else cache/OSRM fallback
+      APP_CONFIG.routes.forEach((route) => {
+        if (route.encodedPath) {
+          const decoded = decodePolyline(route.encodedPath);
+          routeRoadCoords[route.id] = decoded;
+          buildRouteLayer(route.id, decoded);
+        } else {
+          buildRouteLayer(route.id, route.stops.map((s) => s.coords));
+          fetchRoadRouteOSRMWithCache(route.id);
+        }
+      });
+
+      spotLayerGroup = L.layerGroup().addTo(map);
+      renderSpotMarkers();
+
+      map.on('dragstart', () => {
+        if (gpsActive) gpsAutoFollow = false;
+      });
+    }
+
+    function applyMapStyle(idx) {
+      currentMapStyleIdx = idx % MAP_STYLES.length;
+      const style = MAP_STYLES[currentMapStyleIdx];
+
+      if (activeBaseLayer) {
+        map.removeLayer(activeBaseLayer);
+      }
+
+      activeBaseLayer = L.tileLayer(style.url, {
+        attribution: style.attr,
+        maxZoom: 19,
+      }).addTo(map);
+
+      const mapEl = document.getElementById('mainMap');
+      if (mapEl) {
+        mapEl.classList.toggle('osm-artistic', !!style.artistic);
+      }
+
+      const styleBtn = document.getElementById('mapStyleBtn');
+      if (styleBtn) {
+        styleBtn.textContent = `${style.icon} ${style.name}`;
+      }
+    }
+
+    function cycleMapStyle() {
+      applyMapStyle((currentMapStyleIdx + 1) % MAP_STYLES.length);
+      const style = MAP_STYLES[currentMapStyleIdx];
+      showToast(style.icon, `Switched map to ${style.name}`);
+    }
+
+    function buildLandmarksOverlay() {
+      landmarksLayerGroup = L.layerGroup();
+      const lm = APP_CONFIG.map.landmarks || {};
+
+      (lm.districts || []).forEach((d) => {
+        L.marker(d.coords, {
+          interactive: false,
+          icon: L.divIcon({
+            className: '',
+            html: `<div class="district-label">${escapeHtml(d.label)}</div>`,
+            iconSize: [140, 18],
+            iconAnchor: [70, 9],
+          }),
+        }).addTo(landmarksLayerGroup);
+      });
+
+      (lm.bridges || []).forEach((b) => {
+        L.marker(b.coords, {
+          interactive: false,
+          icon: L.divIcon({
+            className: '',
+            html: `<div class="bridge-label">${escapeHtml(b.label)}</div>`,
+            iconSize: [120, 18],
+            iconAnchor: [60, 9],
+          }),
+        }).addTo(landmarksLayerGroup);
+      });
+
+      (lm.sights || []).forEach((s) => {
+        L.marker(s.coords, {
+          icon: L.divIcon({
+            className: '',
+            html: `<div class="landmark-badge"><span>${escapeHtml(s.emoji)}</span><span>${escapeHtml(s.name)}</span></div>`,
+            iconSize: [130, 22],
+            iconAnchor: [65, 11],
+          }),
+        }).addTo(landmarksLayerGroup);
+      });
+
+      (lm.transitLines || []).forEach((tl) => {
+        L.polyline(tl.path, {
+          color: tl.color || '#10b981',
+          weight: 2.5,
+          opacity: 0.65,
+          dashArray: '6 6',
+        })
+          .bindTooltip(tl.name, { sticky: true })
+          .addTo(landmarksLayerGroup);
+      });
+
+      if (landmarksVisible) {
+        landmarksLayerGroup.addTo(map);
+      }
+    }
+
+    function toggleLandmarksLayer() {
+      landmarksVisible = !landmarksVisible;
+      const btn = document.getElementById('mapToggle-LANDMARKS');
+      if (landmarksVisible) {
+        landmarksLayerGroup.addTo(map);
+        if (btn) btn.className = 'pointer-events-auto flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold shadow-md border-2 border-brandPrimary bg-brandPrimary text-white transition';
+      } else {
+        map.removeLayer(landmarksLayerGroup);
+        if (btn) btn.className = 'pointer-events-auto flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold shadow-md border-2 border-slate-300 bg-white/95 text-slate-600 transition';
+      }
+    }
+
+    function buildRouteLayer(routeId, latLngs) {
+      const route = ROUTES_BY_ID[routeId];
+      if (!route) return;
+      if (routeLayers[routeId]) {
+        map.removeLayer(routeLayers[routeId]);
+      }
+
+      const group = L.layerGroup();
+
+      // White casing underneath for legibility across all basemaps
+      L.polyline(latLngs, {
+        color: '#ffffff',
+        weight: 7,
+        opacity: 0.85,
+        lineJoin: 'round',
+        lineCap: 'round',
+      }).addTo(group);
+
+      // Colored shuttle polyline
+      L.polyline(latLngs, {
+        color: route.color,
+        weight: 4,
+        opacity: 0.95,
+        lineJoin: 'round',
+        lineCap: 'round',
+      })
+        .bindTooltip(`${route.name}${route.localName ? ` (${route.localName})` : ''}`, { sticky: true })
+        .addTo(group);
+
+      // Numbered stop markers with reference tracking for pin-to-popup continuity
+      route.stops.forEach((stop) => {
+        const marker = L.marker(stop.coords, {
+          icon: L.divIcon({
+            className: '',
+            html: `<div class="stop-marker" style="width:26px;height:26px;background:${route.color};">${escapeHtml(stop.code)}</div>`,
+            iconSize: [26, 26],
+            iconAnchor: [13, 13],
+          }),
+          zIndexOffset: 200,
+        });
+
+        marker.bindPopup(`
+          <div class="p-3">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold text-white" style="background:${route.color}">${escapeHtml(stop.code)}</span>
+              <span class="text-[10px] font-bold text-slate-400 uppercase">${escapeHtml(route.name)}</span>
+            </div>
+            <p class="font-extrabold text-sm text-slate-800 leading-tight">${escapeHtml(stop.name)}</p>
+            <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(stop.cn || '')}</p>
+            ${stop.note ? `<p class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-1 rounded-lg mt-2">ℹ️ ${escapeHtml(stop.note)}</p>` : ''}
+          </div>
+        `);
+
+        stopMarkersByKey[`${routeId}:${stop.code}`] = marker;
+        marker.addTo(group);
+      });
+
+      routeLayers[routeId] = group;
+      if (routeVisible[routeId]) {
+        group.addTo(map);
+      }
+    }
+
+    // Fallback OSRM fetcher with localStorage caching (only runs if a route lacks pre-baked encodedPath)
+    async function fetchRoadRouteOSRMWithCache(routeId) {
+      const route = ROUTES_BY_ID[routeId];
+      if (!route || !route.stops.length) return;
+
+      const coordStr = route.stops.map((s) => `${s.coords[1]},${s.coords[0]}`).join(';');
+      const cacheKey = `osrm_poly_v1_${routeId}_${coordStr.length}`;
+      try {
+        const cached = localStorage.getItem(cacheKey);
+        if (cached) {
+          const parsed = decodePolyline(cached);
+          if (parsed.length > 1) {
+            routeRoadCoords[routeId] = parsed;
+            buildRouteLayer(routeId, parsed);
+            return;
+          }
+        }
+      } catch (e) {
+        // Ignore cache read error
+      }
+
+      const url = `https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=full&geometries=polyline`;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`OSRM HTTP ${res.status}`);
+        const data = await res.json();
+        if (data.routes && data.routes[0] && data.routes[0].geometry) {
+          const encoded = data.routes[0].geometry;
+          const roadLatLngs = decodePolyline(encoded);
+          routeRoadCoords[routeId] = roadLatLngs;
+          buildRouteLayer(routeId, roadLatLngs);
+          try {
+            localStorage.setItem(cacheKey, encoded);
+          } catch (e) {
+            // Ignore cache write error
+          }
+        }
+      } catch (err) {
+        routeRoadCoords[routeId] = route.stops.map((s) => s.coords);
+      }
+    }
+
+    function toggleRouteLayer(routeId) {
+      const route = ROUTES_BY_ID[routeId];
+      if (!route) return;
+      routeVisible[routeId] = !routeVisible[routeId];
+      const btn = document.getElementById(`mapToggle-${routeId}`);
+
+      if (routeVisible[routeId]) {
+        if (routeLayers[routeId]) routeLayers[routeId].addTo(map);
+        if (btn) {
+          btn.style.backgroundColor = route.color;
+          btn.style.borderColor = route.color;
+          btn.style.color = '#ffffff';
+        }
+      } else {
+        if (routeLayers[routeId]) map.removeLayer(routeLayers[routeId]);
+        if (btn) {
+          btn.style.backgroundColor = 'rgba(255,255,255,0.95)';
+          btn.style.borderColor = '#cbd5e1';
+          btn.style.color = '#475569';
+        }
+      }
+    }
+
+    function fitActiveRouteOnMap() {
+      if (!map || !activeRouteId) return;
+      if (window.innerWidth < 768 && !isMobileMapVisible) {
+        toggleMobileView();
+      }
+      const route = ROUTES_BY_ID[activeRouteId];
+      const coords = routeRoadCoords[activeRouteId] || route.stops.map((s) => s.coords);
+      if (coords && coords.length) {
+        setTimeout(() => {
+          map.invalidateSize();
+          map.fitBounds(L.latLngBounds(coords), { padding: [45, 45] });
+        }, 80);
+      }
+    }
+
+    function focusZone(zoneId) {
+      if (!map) return;
+      const preset = (APP_CONFIG.map.quickZones || []).find((z) => z.id === zoneId) || APP_CONFIG.map.quickZones[0];
+      if (!preset) return;
+      map.flyTo(preset.center, preset.zoom, { duration: 0.75 });
+    }
+
+    // =========================================================================
+    // SPOTS MARKERS, FILTERING & SIDEBAR CARDS (WITH PIN-TO-POPUP CONTINUITY)
+    // =========================================================================
+    function getFilteredSpots() {
+      return currentSpotZoneFilter === 'ALL'
+        ? APP_CONFIG.spots
+        : APP_CONFIG.spots.filter((f) => f.zone === currentSpotZoneFilter);
+    }
+
+    function renderSpotMarkers() {
+      if (!spotLayerGroup) return;
+      spotLayerGroup.clearLayers();
+      Object.keys(spotMarkersById).forEach((k) => delete spotMarkersById[k]);
+
+      getFilteredSpots().forEach((spot) => {
+        const isStamped = stampedSpots.includes(spot.id);
+        const marker = L.marker(spot.coords, {
+          icon: L.divIcon({
+            className: '',
+            html: `<div class="spot-marker ${isStamped ? 'stamped' : ''}" style="width:36px;height:36px;">${escapeHtml(spot.emoji)}</div>`,
+            iconSize: [36, 36],
+            iconAnchor: [18, 18],
+          }),
+          zIndexOffset: 350,
+        });
+
+        marker.bindPopup(`
+          <div class="w-56 overflow-hidden">
+            <img src="${escapeHtml(spot.image)}" alt="${escapeHtml(spot.name)}" class="w-full h-24 object-cover" loading="lazy" />
+            <div class="p-2.5">
+              <div class="flex items-center justify-between gap-1 mb-0.5">
+                <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">${escapeHtml(spot.zoneLabel)}</span>
+                <span class="text-[10px] font-bold text-amber-600">⭐ ${escapeHtml(spot.rating)}</span>
+              </div>
+              <h4 class="font-extrabold text-sm text-slate-800 leading-tight">${escapeHtml(spot.name)}</h4>
+              <p class="text-[11px] text-slate-500 mb-2">${escapeHtml(spot.cn || '')}</p>
+              <button
+                onclick="openSpotModal('${escapeHtml(spot.id)}')"
+                class="w-full bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-xs py-1.5 rounded-xl shadow-sm transition"
+              >
+                View Guide &amp; Video 🎬
+              </button>
+            </div>
+          </div>
+        `);
+
+        spotMarkersById[spot.id] = marker;
+        marker.addTo(spotLayerGroup);
+      });
+
+      if (spotsVisible && !map.hasLayer(spotLayerGroup)) {
+        spotLayerGroup.addTo(map);
+      }
+    }
+
+    function toggleSpotsLayer() {
+      spotsVisible = !spotsVisible;
+      const btn = document.getElementById('mapToggle-SPOTS');
+      if (spotsVisible) {
+        spotLayerGroup.addTo(map);
+        if (btn) btn.className = 'pointer-events-auto flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold shadow-md border-2 border-amber-500 bg-amber-500 text-white transition';
+      } else {
+        map.removeLayer(spotLayerGroup);
+        if (btn) btn.className = 'pointer-events-auto flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold shadow-md border-2 border-slate-300 bg-white/95 text-slate-600 transition';
+      }
+    }
+
+    function filterSpots(zone) {
+      currentSpotZoneFilter = zone;
+      document.querySelectorAll('.zone-pill').forEach((btn) => {
+        const active = btn.dataset.zone === zone;
+        btn.className = active
+          ? 'zone-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-brandPrimary text-white shadow-sm transition'
+          : 'zone-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+      });
+      renderSpotList();
+      renderSpotMarkers();
+    }
+
+    function renderSpotList() {
+      const container = document.getElementById('spotListContainer');
+      const filtered = getFilteredSpots();
+      const { spotSingular, spotPlural } = APP_CONFIG.ui;
+
+      document.getElementById('spotCountBadge').textContent = `${filtered.length} ${filtered.length === 1 ? spotSingular : spotPlural}`;
+
+      container.innerHTML = filtered
+        .map((spot) => {
+          const isStamped = stampedSpots.includes(spot.id);
+          const distBadge = userCoords
+            ? `<span class="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">📍 ${formatDistance(haversineMeters(userCoords[0], userCoords[1], spot.coords[0], spot.coords[1]))}</span>`
+            : '';
+          return `
+            <article class="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
+              <div class="flex gap-3 p-3 cursor-pointer" onclick="focusSpotOnMap('${escapeHtml(spot.id)}')">
+                <div class="relative w-20 h-20 rounded-xl overflow-hidden shrink-0 bg-slate-100">
+                  <img src="${escapeHtml(spot.image)}" alt="${escapeHtml(spot.name)}" class="w-full h-full object-cover" loading="lazy" />
+                  <span class="absolute bottom-1 right-1 bg-white/95 rounded-lg px-1 text-sm shadow">${escapeHtml(spot.emoji)}</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
+                    ${spot.isNew ? '<span class="text-[9px] font-extrabold uppercase bg-rose-500 text-white px-1.5 py-0.5 rounded-md">NEW</span>' : ''}
+                    <span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">${escapeHtml(spot.zoneLabel)}</span>
+                    <span class="text-[10px] font-bold text-amber-600">⭐ ${escapeHtml(spot.rating)}</span>
+                    ${distBadge}
+                    ${isStamped ? '<span class="text-[10px] font-extrabold text-emerald-600">✓ Visited</span>' : ''}
+                  </div>
+                  <h3 class="font-extrabold text-sm text-slate-800 truncate">${escapeHtml(spot.name)}</h3>
+                  <p class="text-[11px] text-slate-500 truncate">${escapeHtml(spot.cn || '')}</p>
+                  <p class="text-[11px] text-slate-600 mt-1 line-clamp-2 leading-snug">${escapeHtml(spot.shuttleTip)}</p>
+                </div>
+              </div>
+              <div class="px-3 py-2 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
+                <button onclick="focusSpotOnMap('${escapeHtml(spot.id)}')" class="text-[11px] font-bold text-brandPrimary hover:underline flex items-center gap-1">
+                  <i class="fa-solid fa-map-pin text-orange-500"></i> Pin on Map
+                </button>
+                <button onclick="openSpotModal('${escapeHtml(spot.id)}')" class="text-[11px] font-bold bg-amber-400 hover:bg-amber-300 text-slate-900 px-3 py-1 rounded-lg shadow-sm transition">
+                  Details &amp; Video 🎬
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    function focusSpotOnMap(spotId) {
+      const spot = APP_CONFIG.spots.find((f) => f.id === spotId);
+      if (!spot || !map) return;
+
+      if (!spotsVisible) {
+        toggleSpotsLayer();
+      }
+      if (!spotMarkersById[spotId]) {
+        filterSpots('ALL');
+      }
+
+      if (window.innerWidth < 768 && !isMobileMapVisible) {
+        toggleMobileView();
+      }
+
+      setTimeout(() => {
+        map.invalidateSize();
+        map.flyTo(spot.coords, 16, { duration: 0.7 });
+        const marker = spotMarkersById[spotId];
+        if (marker) {
+          map.once('moveend', () => marker.openPopup());
+        }
+      }, 80);
+    }
+
+    function focusStopOnMap(routeId, stopCode) {
+      const route = ROUTES_BY_ID[routeId];
+      if (!route || !map) return;
+      const stop = route.stops.find((s) => s.code === stopCode);
+      if (!stop) return;
+
+      if (!routeVisible[routeId]) {
+        toggleRouteLayer(routeId);
+      }
+
+      if (window.innerWidth < 768 && !isMobileMapVisible) {
+        toggleMobileView();
+      }
+
+      setTimeout(() => {
+        map.invalidateSize();
+        map.flyTo(stop.coords, 16, { duration: 0.65 });
+        const marker = stopMarkersByKey[`${routeId}:${stopCode}`];
+        if (marker) {
+          map.once('moveend', () => marker.openPopup());
+        }
+      }, 80);
+    }
+
+    // =========================================================================
+    // SHUTTLE ROUTE DETAILS, WEEKDAY-AWARE SCHEDULE ENGINE & BUS SIMULATOR
+    // =========================================================================
+    function soloActiveRoute() {
+      ROUTE_IDS.forEach((id) => {
+        const shouldBeVisible = id === activeRouteId;
+        if (routeVisible[id] !== shouldBeVisible) {
+          toggleRouteLayer(id);
+        }
+      });
+      fitActiveRouteOnMap();
+      showToast('🚌', `Showing only ${ROUTES_BY_ID[activeRouteId].name}`);
+    }
+
+    function selectRoutePanel(routeId) {
+      if (!ROUTES_BY_ID[routeId]) return;
+      activeRouteId = routeId;
+      styleRouteSelectorButtons();
+
+      if (!routeVisible[routeId]) {
+        toggleRouteLayer(routeId);
+      }
+
+      renderRouteDetails();
+    }
+
+    const WEEKDAY_MAP = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+    function getDestinationNowParts() {
+      const now = new Date();
+      const fmt = new Intl.DateTimeFormat('en-US', {
+        timeZone: APP_CONFIG.locale.timeZone,
+        weekday: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hourCycle: 'h23',
+      });
+      const parts = fmt.formatToParts(now);
+      const h = parseInt(parts.find((p) => p.type === 'hour').value, 10) % 24;
+      const m = parseInt(parts.find((p) => p.type === 'minute').value, 10);
+      const s = parseInt(parts.find((p) => p.type === 'second').value, 10);
+      const wdStr = parts.find((p) => p.type === 'weekday').value;
+      const dayIndex = WEEKDAY_MAP[wdStr] ?? now.getDay();
+      return { h, m, s, dayIndex, totalSeconds: h * 3600 + m * 60 + s };
+    }
+
+    function getNextDepartureInfo(routeId) {
+      const { totalSeconds, dayIndex } = getDestinationNowParts();
+      const route = ROUTES_BY_ID[routeId];
+      const deps = route.departures.map(normalizeDeparture);
+
+      // Search today first (dayOffset = 0), then upcoming days (dayOffset = 1..7)
+      for (let dayOffset = 0; dayOffset <= 7; dayOffset++) {
+        const targetDay = (dayIndex + dayOffset) % 7;
+        for (const dep of deps) {
+          if (!isDepartureActiveOnDay(dep, targetDay)) continue;
+          const [hh, mm] = dep.time.split(':').map(Number);
+          const depSec = hh * 3600 + mm * 60;
+
+          if (dayOffset === 0 && depSec <= totalSeconds) continue;
+
+          const diffSeconds =
+            dayOffset === 0
+              ? depSec - totalSeconds
+              : dayOffset * 86400 - totalSeconds + depSec;
+
+          let dayPrefix = '';
+          if (dayOffset === 1) dayPrefix = 'Tmr ';
+          else if (dayOffset > 1) dayPrefix = `${DAY_LABELS[targetDay]} `;
+
+          return {
+            ...dep,
+            diffSeconds,
+            dayOffset,
+            dayPrefix,
+            isTomorrow: dayOffset > 0,
+          };
+        }
+      }
+
+      // Fallback if schedule array is empty
+      return {
+        time: '--:--',
+        label: '--:--',
+        key: 'none',
+        diffSeconds: 0,
+        dayOffset: 0,
+        dayPrefix: '',
+        isTomorrow: false,
+      };
+    }
+
+    function renderRouteDetails() {
+      const route = ROUTES_BY_ID[activeRouteId];
+      if (!route) return;
+      const { dayIndex } = getDestinationNowParts();
+      const nextInfo = getNextDepartureInfo(activeRouteId);
+      lastNextDepKeyByRoute[activeRouteId] = `${nextInfo.dayOffset}:${nextInfo.key}`;
+      const container = document.getElementById('routeDetailsContainer');
+
+      const depPills = route.departures
+        .map(normalizeDeparture)
+        .map((dep) => {
+          const runsToday = isDepartureActiveOnDay(dep, dayIndex);
+          const isNext = nextInfo.dayOffset === 0 && dep.key === nextInfo.key;
+          const dayTag = dep.days === 'weekday' ? '<span class="ml-1 text-[9px] opacity-75">Mon–Fri</span>' : '';
+          return `
+            <span
+              data-dep-key="${escapeHtml(dep.key)}"
+              data-runs-today="${runsToday ? '1' : '0'}"
+              title="${!runsToday ? 'Does not run today (Mon–Fri only)' : ''}"
+              class="dep-pill px-2 py-1 rounded-lg text-[11px] font-bold transition ${
+                isNext
+                  ? 'bg-emerald-500 text-white shadow-sm ring-2 ring-emerald-200'
+                  : runsToday
+                    ? 'bg-slate-100 text-slate-700'
+                    : 'bg-slate-100/60 text-slate-400 line-through decoration-slate-300'
+              }"
+            >
+              ${escapeHtml(dep.label)}${dayTag}<span class="dep-next-tag">${isNext ? ' • NEXT' : ''}</span>
+            </span>
+          `;
+        })
+        .join('');
+
+      const stopItems = route.stops
+        .map((stop) => `
+          <div
+            onclick="focusStopOnMap('${escapeHtml(route.id)}', '${escapeHtml(stop.code)}')"
+            class="flex items-start gap-3 p-2 rounded-xl hover:bg-slate-50 cursor-pointer transition"
+          >
+            <div class="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-extrabold text-white shrink-0 shadow-sm" style="background:${route.color}">
+              ${escapeHtml(stop.code)}
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-xs font-bold text-slate-800 leading-tight">${escapeHtml(stop.name)}</p>
+              <p class="text-[11px] text-slate-500">${escapeHtml(stop.cn || '')}</p>
+              ${stop.note ? `<span class="inline-block mt-0.5 text-[10px] font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">${escapeHtml(stop.note)}</span>` : ''}
+            </div>
+            <i class="fa-solid fa-chevron-right text-[10px] text-slate-300 mt-1.5"></i>
+          </div>
+        `)
+        .join('');
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-extrabold text-sm text-slate-800">${escapeHtml(route.name)}</h3>
+              <p class="text-[11px] text-slate-500">${escapeHtml(route.localName || '')} • Effective ${escapeHtml(route.effectiveDate)}</p>
+            </div>
+            <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full text-white" style="background:${route.color}">
+              ${route.stops.length} Stops
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100 leading-relaxed">
+            ℹ️ ${escapeHtml(route.notes)}
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+              Departures from ${escapeHtml(APP_CONFIG.property.hubName)} (${escapeHtml(APP_CONFIG.property.hubLocalName)})
+            </h4>
+            <span class="text-[10px] font-bold text-slate-400">${DAY_LABELS[dayIndex]}</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${depPills}
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+            Numbered Route Stops (Tap to Zoom &amp; Open Info)
+          </h4>
+          <div class="divide-y divide-slate-100">
+            ${stopItems}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateRouteTimetableHighlightInPlace() {
+      const nextInfo = getNextDepartureInfo(activeRouteId);
+      const nextStateKey = `${nextInfo.dayOffset}:${nextInfo.key}`;
+      if (lastNextDepKeyByRoute[activeRouteId] === nextStateKey) return;
+      lastNextDepKeyByRoute[activeRouteId] = nextStateKey;
+
+      const pills = document.querySelectorAll('#routeDetailsContainer .dep-pill');
+      pills.forEach((pill) => {
+        const key = pill.dataset.depKey;
+        const runsToday = pill.dataset.runsToday === '1';
+        const isNext = nextInfo.dayOffset === 0 && key === nextInfo.key;
+        const nextTag = pill.querySelector('.dep-next-tag');
+
+        pill.className = `dep-pill px-2 py-1 rounded-lg text-[11px] font-bold transition ${
+          isNext
+            ? 'bg-emerald-500 text-white shadow-sm ring-2 ring-emerald-200'
+            : runsToday
+              ? 'bg-slate-100 text-slate-700'
+              : 'bg-slate-100/60 text-slate-400 line-through decoration-slate-300'
+        }`;
+        if (nextTag) nextTag.textContent = isNext ? ' • NEXT' : '';
+      });
+    }
+
+    function simulateActiveBus() {
+      if (busSimAnimFrame) {
+        cancelAnimationFrame(busSimAnimFrame);
+        busSimAnimFrame = null;
+      }
+      if (busSimMarker) {
+        map.removeLayer(busSimMarker);
+        busSimMarker = null;
+      }
+
+      if (window.innerWidth < 768 && !isMobileMapVisible) {
+        toggleMobileView();
+      }
+
+      const route = ROUTES_BY_ID[activeRouteId];
+      const rawCoords = routeRoadCoords[activeRouteId] || route.stops.map((s) => s.coords);
+      if (!rawCoords || rawCoords.length < 2) return;
+
+      // Resample path into even distance steps for constant visual speed
+      const smoothPoints = [];
+      for (let i = 0; i < rawCoords.length - 1; i++) {
+        const [lat1, lng1] = rawCoords[i];
+        const [lat2, lng2] = rawCoords[i + 1];
+        const dist = Math.hypot(lat2 - lat1, lng2 - lng1);
+        const steps = Math.max(1, Math.ceil(dist / 0.00025));
+        for (let s = 0; s < steps; s++) {
+          const t = s / steps;
+          smoothPoints.push([lat1 + (lat2 - lat1) * t, lng1 + (lng2 - lng1) * t]);
+        }
+      }
+      smoothPoints.push(rawCoords[rawCoords.length - 1]);
+
+      fitActiveRouteOnMap();
+      showToast('🚌', `Riding ${route.name} along real roads!`);
+
+      busSimMarker = L.marker(smoothPoints[0], {
+        icon: L.divIcon({
+          className: '',
+          html: `<div class="bus-sim-marker" style="width:34px;height:34px;">🚌</div>`,
+          iconSize: [34, 34],
+          iconAnchor: [17, 17],
+        }),
+        zIndexOffset: 900,
+      }).addTo(map);
+
+      let idx = 0;
+      const stepSpeed = Math.max(1, Math.floor(smoothPoints.length / 420));
+
+      function tick() {
+        if (idx >= smoothPoints.length) {
+          showToast('🏁', `${route.name} arrived back at ${APP_CONFIG.property.hubReturnLabel}!`);
+          busSimAnimFrame = null;
+          return;
+        }
+        busSimMarker.setLatLng(smoothPoints[idx]);
+        idx += stepSpeed;
+        busSimAnimFrame = requestAnimationFrame(tick);
+      }
+
+      busSimAnimFrame = requestAnimationFrame(tick);
+    }
+
+    // =========================================================================
+    // LIVE COUNTDOWN BANNER (STABLE DOM NODES — NO 1-SECOND INNERHTML THRASH)
+    // =========================================================================
+    function formatCountdown(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      const pad = (n) => String(n).padStart(2, '0');
+      if (h > 0) return `${h}h ${pad(m)}m`;
+      return `${pad(m)}m ${pad(s)}s`;
+    }
+
+    function initLiveCountdownBanner() {
+      const chipsEl = document.getElementById('countdownChips');
+      if (!chipsEl) return;
+
+      chipsEl.innerHTML = APP_CONFIG.routes
+        .map((r) => `
+          <button
+            id="cdChip-${escapeHtml(r.id)}"
+            onclick="selectRoutePanel('${escapeHtml(r.id)}'); switchTab('routes'); fitActiveRouteOnMap();"
+            style="background-color:${r.color};"
+            class="shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold transition shadow-sm hover:brightness-110"
+            title="Tap to view ${escapeHtml(r.shortLabel)} schedule &amp; route"
+          >
+            <span>${escapeHtml(r.shortLabel)}</span>
+            <span id="cdTime-${escapeHtml(r.id)}" class="bg-black/25 px-1.5 py-0.5 rounded-md font-mono text-[10px]">--:--</span>
+            <span id="cdLeft-${escapeHtml(r.id)}" class="font-mono text-amber-200 text-[10px]">in --</span>
+          </button>
+        `)
+        .join('');
+    }
+
+    function updateLiveCountdownBanner() {
+      const { h, m, s } = getDestinationNowParts();
+      const pad = (n) => String(n).padStart(2, '0');
+      const clockEl = document.getElementById('destinationLiveClock');
+      if (clockEl) {
+        clockEl.textContent = `${pad(h)}:${pad(m)}:${pad(s)} ${APP_CONFIG.locale.timeZoneLabel}`;
+      }
+
+      APP_CONFIG.routes.forEach((r) => {
+        const info = getNextDepartureInfo(r.id);
+        const urgent = info.dayOffset === 0 && info.diffSeconds <= 600;
+
+        const chip = document.getElementById(`cdChip-${r.id}`);
+        const timeEl = document.getElementById(`cdTime-${r.id}`);
+        const leftEl = document.getElementById(`cdLeft-${r.id}`);
+
+        if (timeEl) timeEl.textContent = `${info.dayPrefix}${info.time}`;
+        if (leftEl) leftEl.textContent = `in ${formatCountdown(info.diffSeconds)}`;
+        if (chip) {
+          chip.classList.toggle('ring-2', urgent);
+          chip.classList.toggle('ring-amber-300', urgent);
+          chip.classList.toggle('animate-pulse', urgent);
+        }
+      });
+
+      // Keep active timetable's NEXT pill synchronized without resetting scroll
+      updateRouteTimetableHighlightInPlace();
+    }
+
+    // =========================================================================
+    // YOUTUBE CLICK-TO-PLAY FACADES & SPOT DETAIL MODAL
+    // =========================================================================
+    function buildVideoFacadeHtml(videoId, title) {
+      const safeId = escapeHtml(videoId);
+      const safeTitle = escapeHtml(title || 'Featured Video');
+      const thumbUrl = `https://i.ytimg.com/vi/${safeId}/hqdefault.jpg`;
+      return `
+        <button
+          type="button"
+          onclick="activateVideoFacade(this, '${safeId}', '${safeTitle}')"
+          class="group relative w-full h-full block bg-slate-900 text-left focus:outline-none"
+          aria-label="Play YouTube video: ${safeTitle}"
+        >
+          <img
+            src="${thumbUrl}"
+            alt="${safeTitle}"
+            loading="lazy"
+            class="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-[1.02] transition duration-300"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent flex items-center justify-center">
+            <div class="w-14 h-10 rounded-xl bg-red-600 group-hover:bg-red-500 text-white flex items-center justify-center shadow-lg transition transform group-hover:scale-110">
+              <i class="fa-solid fa-play text-base ml-0.5"></i>
+            </div>
+          </div>
+          <span class="absolute bottom-2 right-2 text-[10px] font-bold bg-black/70 text-white px-2 py-0.5 rounded-md">
+            Tap to Play
+          </span>
+        </button>
+      `;
+    }
+
+    function activateVideoFacade(btnEl, videoId, title) {
+      const container = btnEl.parentElement;
+      if (!container) return;
+
+      // Embed with youtube-nocookie & strict-origin-when-cross-origin to prevent YouTube Error 153
+      const iframe = document.createElement('iframe');
+      iframe.className = 'w-full h-full';
+      iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0`;
+      iframe.title = title || 'YouTube Video';
+      iframe.setAttribute('frameborder', '0');
+      iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+      iframe.setAttribute('allowfullscreen', '');
+
+      container.innerHTML = '';
+      container.appendChild(iframe);
+    }
+
+    function renderVideoGallery() {
+      const container = document.getElementById('videoListContainer');
+      const isFileProto = window.location.protocol === 'file:';
+
+      container.innerHTML = APP_CONFIG.videos
+        .map((v) => `
+          <div class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
+            <div class="aspect-video bg-slate-900">
+              ${buildVideoFacadeHtml(v.videoId, v.title)}
+            </div>
+            <div class="p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span class="text-[10px] font-bold text-red-600 uppercase tracking-wider">${escapeHtml(v.tag)}</span>
+                <h4 class="font-extrabold text-xs text-slate-800 line-clamp-2 mt-0.5">${escapeHtml(v.title)}</h4>
+                <div class="flex items-center gap-2 mt-0.5">
+                  <p class="text-[11px] text-slate-500 truncate">${escapeHtml(v.channel)}</p>
+                  <a
+                    href="https://www.youtube.com/watch?v=${escapeHtml(v.videoId)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-[10px] font-semibold text-red-600 hover:underline shrink-0"
+                  >
+                    YouTube ↗
+                  </a>
+                </div>
+              </div>
+              <button
+                onclick="openSpotModal('${escapeHtml(v.spotId)}')"
+                class="shrink-0 bg-brandPrimary hover:bg-slate-800 text-white text-[11px] font-bold px-3 py-2 rounded-xl transition"
+              >
+                Spot 📍
+              </button>
+            </div>
+            ${isFileProto ? '<p class="px-3 pb-2.5 text-[10px] text-amber-700">Note: YouTube embeds require HTTPS/HTTP (use YouTube ↗ link when opened via file://).</p>' : ''}
+          </div>
+        `)
+        .join('');
+    }
+
+    function openSpotModal(spotId) {
+      const spot = APP_CONFIG.spots.find((f) => f.id === spotId);
+      if (!spot) return;
+      currentModalSpotId = spotId;
+
+      document.getElementById('modalImg').src = spot.image;
+      document.getElementById('modalEmoji').textContent = spot.emoji;
+      document.getElementById('modalZoneBadge').textContent = spot.zoneLabel;
+      document.getElementById('modalRating').textContent = `⭐ ${spot.rating}`;
+      document.getElementById('modalTitle').textContent = spot.name;
+      document.getElementById('modalLocalName').textContent = spot.cn || '';
+      document.getElementById('modalShuttleTip').textContent = spot.shuttleTip;
+      document.getElementById('modalDescription').textContent = spot.description;
+      document.getElementById('modalHours').textContent = spot.hours;
+      document.getElementById('modalAddress').textContent = spot.address;
+      document.getElementById('modalDishes').innerHTML = (spot.dishes || [])
+        .map((d) => `<span class="bg-orange-50 text-orange-800 border border-orange-200 text-xs font-bold px-2.5 py-1 rounded-full">🍽️ ${escapeHtml(d)}</span>`)
+        .join('');
+
+      document.getElementById('modalGoogleMapsLink').href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${spot.name} ${APP_CONFIG.locale.mapsRegion}`)}`;
+
+      const videoSection = document.getElementById('modalVideoSection');
+      if (spot.videoId) {
+        videoSection.classList.remove('hidden');
+        document.getElementById('modalVideoTitle').textContent = spot.videoTitle || spot.name;
+        document.getElementById('modalYoutubeExternal').href = `https://www.youtube.com/watch?v=${spot.videoId}`;
+        document.getElementById('modalVideoContainer').innerHTML = buildVideoFacadeHtml(spot.videoId, spot.videoTitle || spot.name);
+        document.getElementById('modalFileProtocolNotice').classList.toggle('hidden', window.location.protocol !== 'file:');
+      } else {
+        videoSection.classList.add('hidden');
+      }
+
+      const showBusBtn = document.getElementById('modalShowBusBtn');
+      if (spot.busRoute && ROUTES_BY_ID[spot.busRoute]) {
+        showBusBtn.classList.remove('hidden');
+        showBusBtn.onclick = () => {
+          closeSpotModal();
+          selectRoutePanel(spot.busRoute);
+          switchTab('routes');
+          fitActiveRouteOnMap();
+        };
+      } else {
+        showBusBtn.classList.add('hidden');
+      }
+
+      updateModalStampButton();
+
+      const modal = document.getElementById('spotModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSpotModal() {
+      const modal = document.getElementById('spotModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('modalVideoContainer').innerHTML = '';
+      currentModalSpotId = null;
+    }
+
+    function updateModalStampButton() {
+      const btn = document.getElementById('modalStampBtn');
+      if (!btn || !currentModalSpotId) return;
+      const isStamped = stampedSpots.includes(currentModalSpotId);
+      if (isStamped) {
+        btn.className = 'flex-1 min-w-[160px] py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition shadow-sm bg-emerald-500 hover:bg-emerald-600 text-white';
+        btn.innerHTML = '<i class="fa-solid fa-circle-check"></i><span>Stamped in Passport!</span>';
+      } else {
+        btn.className = 'flex-1 min-w-[160px] py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition shadow-sm bg-amber-400 hover:bg-amber-300 text-slate-900';
+        btn.innerHTML = '<i class="fa-solid fa-stamp"></i><span>Stamp Passport</span>';
+      }
+    }
+
+    function toggleStampFromModal() {
+      if (!currentModalSpotId) return;
+      const idx = stampedSpots.indexOf(currentModalSpotId);
+      const spot = APP_CONFIG.spots.find((f) => f.id === currentModalSpotId);
+
+      if (idx === -1) {
+        stampedSpots.push(currentModalSpotId);
+        showToast('🎉', `Passport stamped at ${spot.name}!`);
+      } else {
+        stampedSpots.splice(idx, 1);
+        showToast('↩️', `Removed stamp for ${spot.name}`);
+      }
+
+      saveStamps();
+      updateModalStampButton();
+      renderPassport();
+      renderSpotList();
+      renderSpotMarkers();
+    }
+
+    // =========================================================================
+    // GAMIFIED PASSPORT (DYNAMIC TOTAL + SAFE TWO-TAP RESET)
+    // =========================================================================
+    function renderPassport() {
+      const validIds = new Set(APP_CONFIG.spots.map((s) => s.id));
+      stampedSpots = stampedSpots.filter((id) => validIds.has(id));
+
+      const total = APP_CONFIG.spots.length;
+      const count = stampedSpots.length;
+      const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+
+      const headerCount = document.getElementById('headerStampCount');
+      if (headerCount) headerCount.textContent = `${count}/${total}`;
+
+      const bigCount = document.getElementById('passportBigCount');
+      if (bigCount) bigCount.textContent = count;
+
+      const totalCountEl = document.getElementById('passportTotalCount');
+      if (totalCountEl) totalCountEl.textContent = `/ ${total}`;
+
+      const bar = document.getElementById('passportProgressBar');
+      if (bar) bar.style.width = `${pct}%`;
+
+      // Compute rank dynamically from percentage thresholds
+      const ranks = APP_CONFIG.ui.passportRanks || [{ minPct: 0, title: 'Explorer' }];
+      let rank = ranks[0].title;
+      for (const r of ranks) {
+        if (pct >= r.minPct) rank = r.title;
+      }
+
+      const rankEl = document.getElementById('passportRankTitle');
+      if (rankEl) rankEl.textContent = rank;
+
+      const grid = document.getElementById('passportGrid');
+      if (grid) {
+        grid.innerHTML = APP_CONFIG.spots
+          .map((spot) => {
+            const stamped = stampedSpots.includes(spot.id);
+            return `
+              <button
+                onclick="openSpotModal('${escapeHtml(spot.id)}')"
+                class="p-3 rounded-2xl border text-left transition flex flex-col justify-between ${
+                  stamped
+                    ? 'bg-emerald-50 border-emerald-300 shadow-sm'
+                    : 'bg-white border-slate-200 opacity-75 hover:opacity-100'
+                }"
+              >
+                <div class="flex items-center justify-between w-full mb-1.5">
+                  <span class="text-xl">${escapeHtml(spot.emoji)}</span>
+                  ${
+                    stamped
+                      ? '<span class="text-[10px] font-extrabold bg-emerald-500 text-white px-2 py-0.5 rounded-full">✓ DONE</span>'
+                      : '<span class="text-[10px] font-bold text-slate-400">UNSTAMPED</span>'
+                  }
+                </div>
+                <p class="font-extrabold text-xs text-slate-800 leading-tight line-clamp-2">${escapeHtml(spot.name)}</p>
+                <p class="text-[10px] text-slate-500 mt-0.5 truncate">${escapeHtml(spot.zoneLabel)}</p>
+              </button>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    function cancelResetConfirmation() {
+      resetConfirmPending = false;
+      clearTimeout(resetConfirmTimer);
+      const btn = document.getElementById('resetPassportBtn');
+      if (btn) {
+        btn.className = 'w-full py-2.5 rounded-xl border border-slate-300 text-slate-500 hover:text-red-600 hover:border-red-300 hover:bg-red-50 text-xs font-semibold transition';
+        btn.innerHTML = '<i class="fa-solid fa-rotate-left mr-1"></i> Reset My Passport Stamps';
+      }
+    }
+
+    function handleResetPassportClick() {
+      if (stampedSpots.length === 0) {
+        showToast('ℹ️', 'No passport stamps to reset yet.');
+        return;
+      }
+
+      if (!resetConfirmPending) {
+        resetConfirmPending = true;
+        const btn = document.getElementById('resetPassportBtn');
+        if (btn) {
+          btn.className = 'w-full py-2.5 rounded-xl border-2 border-red-500 bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold shadow-sm transition';
+          btn.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1"></i> Tap again within 4s to confirm reset';
+        }
+        clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(cancelResetConfirmation, 4000);
+        return;
+      }
+
+      cancelResetConfirmation();
+      stampedSpots = [];
+      saveStamps();
+      renderPassport();
+      renderSpotList();
+      renderSpotMarkers();
+      showToast('🔄', 'Passport stamps reset!');
+    }
+
+    // =========================================================================
+    // NAVIGATION TABS, MOBILE VIEW TOGGLE & TOASTS
+    // =========================================================================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach((el) => el.classList.add('hidden'));
+      const activeSection = document.getElementById(`tab-${tabName}`);
+      if (activeSection) activeSection.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition bg-white text-brandPrimary shadow-sm'
+          : 'tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition text-slate-500 hover:bg-white/60';
+      });
+
+      if (window.innerWidth < 768 && isMobileMapVisible) {
+        toggleMobileView();
+      }
+    }
+
+    function toggleMobileView() {
+      isMobileMapVisible = !isMobileMapVisible;
+      const sidebar = document.getElementById('sidebarPanel');
+      const mapSec = document.getElementById('mapSection');
+      const icon = document.getElementById('mobileToggleIcon');
+      const text = document.getElementById('mobileToggleText');
+
+      if (isMobileMapVisible) {
+        sidebar.classList.add('hidden');
+        mapSec.classList.remove('hidden');
+        icon.className = 'fa-solid fa-list';
+        text.textContent = 'List';
+        setTimeout(() => map && map.invalidateSize(), 100);
+      } else {
+        sidebar.classList.remove('hidden');
+        mapSec.classList.add('hidden');
+        icon.className = 'fa-solid fa-map-location-dot';
+        text.textContent = 'Map';
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(icon, msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastMsg').textContent = msg;
+      box.classList.remove('opacity-0', 'pointer-events-none');
+      box.classList.add('opacity-100');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100');
+        box.classList.add('opacity-0', 'pointer-events-none');
+      }, 2800);
+    }
+
+    // =========================================================================
+    // LIVE GPS TRACKING & NEAREST SHUTTLE / SPOT FINDER
+    // =========================================================================
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function formatDistance(meters) {
+      if (meters < 1000) return `${Math.round(meters)} m`;
+      return `${(meters / 1000).toFixed(1)} km`;
+    }
+
+    function toggleGpsTracking() {
+      if (gpsActive) {
+        stopGpsTracking();
+        return;
+      }
+
+      if (!navigator.geolocation) {
+        showToast('⚠️', 'GPS geolocation is not supported on this device/browser.');
+        return;
+      }
+
+      gpsActive = true;
+      gpsAutoFollow = true;
+      updateGpsButtonUI(true, 'Locating...');
+      showToast('📡', 'Starting live GPS tracking...');
+
+      try {
+        gpsWatchId = navigator.geolocation.watchPosition(onGpsPosition, onGpsError, {
+          enableHighAccuracy: true,
+          maximumAge: 4000,
+          timeout: 12000,
+        });
+      } catch (err) {
+        stopGpsTracking();
+        showToast('⚠️', 'Unable to start GPS tracking in this browser context.');
+      }
+    }
+
+    function stopGpsTracking() {
+      if (gpsWatchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(gpsWatchId);
+        gpsWatchId = null;
+      }
+      gpsActive = false;
+      userCoords = null;
+
+      if (userGpsMarker && map) {
+        map.removeLayer(userGpsMarker);
+        userGpsMarker = null;
+      }
+      if (userGpsAccuracyCircle && map) {
+        map.removeLayer(userGpsAccuracyCircle);
+        userGpsAccuracyCircle = null;
+      }
+
+      const hud = document.getElementById('gpsHud');
+      if (hud) hud.classList.add('hidden');
+
+      updateGpsButtonUI(false, 'Live GPS');
+      renderSpotList();
+      showToast('📍', 'Live GPS tracking turned off');
+    }
+
+    function updateGpsButtonUI(isOn, label) {
+      const btn = document.getElementById('gpsToggleBtn');
+      const text = document.getElementById('gpsBtnText');
+      if (text) text.textContent = label;
+      if (!btn) return;
+      if (isOn) {
+        btn.className = 'bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-[11px] px-3 py-2 rounded-xl shadow-md border-2 border-blue-400 flex items-center justify-center gap-1.5 transition';
+      } else {
+        btn.className = 'bg-white/95 hover:bg-white text-blue-700 font-extrabold text-[11px] px-3 py-2 rounded-xl shadow-md border-2 border-blue-200 flex items-center justify-center gap-1.5 transition';
+      }
+    }
+
+    function onGpsPosition(position) {
+      const { latitude, longitude, accuracy } = position.coords;
+      const isFirstFix = !userCoords;
+      userCoords = [latitude, longitude];
+
+      updateGpsButtonUI(true, 'GPS On');
+
+      if (!userGpsMarker) {
+        userGpsMarker = L.marker(userCoords, {
+          icon: L.divIcon({
+            className: '',
+            html: '<div class="gps-dot"></div>',
+            iconSize: [18, 18],
+            iconAnchor: [9, 9],
+          }),
+          zIndexOffset: 1000,
+        })
+          .bindTooltip('You are here', { direction: 'top', offset: [0, -10] })
+          .addTo(map);
+      } else {
+        userGpsMarker.setLatLng(userCoords);
+      }
+
+      const clampedAcc = Math.min(accuracy || 25, 250);
+      if (!userGpsAccuracyCircle) {
+        userGpsAccuracyCircle = L.circle(userCoords, {
+          radius: clampedAcc,
+          color: '#3b82f6',
+          fillColor: '#60a5fa',
+          fillOpacity: 0.16,
+          weight: 1.5,
+        }).addTo(map);
+      } else {
+        userGpsAccuracyCircle.setLatLng(userCoords);
+        userGpsAccuracyCircle.setRadius(clampedAcc);
+      }
+
+      if (isFirstFix) {
+        map.flyTo(userCoords, 16, { duration: 0.8 });
+        showToast('📍', 'GPS locked onto your location!');
+      } else if (gpsAutoFollow) {
+        map.panTo(userCoords, { animate: true, duration: 0.5 });
+      }
+
+      updateGpsNearbyHud(accuracy);
+      renderSpotList();
+    }
+
+    function onGpsError(error) {
+      let msg = 'Unable to get your GPS location.';
+      if (error.code === 1) msg = 'Location permission denied. Please allow GPS access.';
+      else if (error.code === 2) msg = 'GPS signal unavailable right now.';
+      else if (error.code === 3) msg = 'GPS timed out. Try moving near a window or outdoors.';
+      stopGpsTracking();
+      showToast('⚠️', msg);
+    }
+
+    function recenterGps() {
+      if (!userCoords || !map) return;
+      gpsAutoFollow = true;
+      map.flyTo(userCoords, 16, { duration: 0.6 });
+    }
+
+    function updateGpsNearbyHud(accuracy) {
+      if (!userCoords) return;
+      const hud = document.getElementById('gpsHud');
+      if (hud) hud.classList.remove('hidden');
+
+      const accEl = document.getElementById('gpsAccuracyBadge');
+      if (accEl && accuracy) accEl.textContent = `±${Math.round(accuracy)}m`;
+
+      let nearestStop = null;
+      let minStopDist = Infinity;
+      APP_CONFIG.routes.forEach((route) => {
+        route.stops.forEach((s) => {
+          const d = haversineMeters(userCoords[0], userCoords[1], s.coords[0], s.coords[1]);
+          if (d < minStopDist) {
+            minStopDist = d;
+            nearestStop = { ...s, routeId: route.id };
+          }
+        });
+      });
+
+      const stopEl = document.getElementById('gpsNearestStop');
+      if (stopEl && nearestStop) {
+        stopEl.innerHTML = `🚌 Nearest stop: <strong>${escapeHtml(nearestStop.code)} ${escapeHtml(nearestStop.name)}</strong> (${formatDistance(minStopDist)})`;
+      }
+
+      let nearestSpot = null;
+      let minSpotDist = Infinity;
+      APP_CONFIG.spots.forEach((f) => {
+        const d = haversineMeters(userCoords[0], userCoords[1], f.coords[0], f.coords[1]);
+        if (d < minSpotDist) {
+          minSpotDist = d;
+          nearestSpot = f;
+        }
+      });
+
+      const spotEl = document.getElementById('gpsNearestSpot');
+      if (spotEl && nearestSpot) {
+        spotEl.innerHTML = `${escapeHtml(nearestSpot.emoji)} Nearest spot: <button onclick="openSpotModal('${escapeHtml(nearestSpot.id)}')" class="underline font-bold hover:text-amber-200">${escapeHtml(nearestSpot.name)}</button> (${formatDistance(minSpotDist)})`;
+      }
+    }
+
+    // =========================================================================
+    // BOOTSTRAP APPLICATION
+    // =========================================================================
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && currentModalSpotId) {
+        closeSpotModal();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyBrandingAndStaticUI();
+      initMap();
+      renderSpotList();
+      renderRouteDetails();
+      renderVideoGallery();
+      renderPassport();
+      updateLiveCountdownBanner();
+      setInterval(updateLiveCountdownBanner, 1000);
+    });
+  </script>
+</body>
+</html>
