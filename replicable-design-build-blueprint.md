@@ -269,3 +269,15 @@ Split replication cleanly across two stages (or two specialized agents):
 3. **Assemble Single File:** Drop the validated `APP_CONFIG` block between `// BEGIN APP_CONFIG` and `// END APP_CONFIG` inside the immutable reference engine (`Macau_Shuttle_&_Food_Adventure_Map.html`), keeping all engine code intact.
 4. **Calibrate & QA:** Open on a local HTTP server, verify on **🛰️ Satellite** view that pickup bays and spots sit on the right curbs, and run the smoke checklist.
 5. **Deploy over HTTPS:** Rename to `index.html` and drop onto **Netlify Drop**, **Cloudflare Pages**, **Vercel**, or **GitHub Pages** so mobile GPS (`navigator.geolocation`) and YouTube embeds work seamlessly—then tap **Add to Home Screen**.
+
+---
+
+## 8. Companion MCP Server (Zero-Drift AI Agent Planning)
+
+Because all property data lives inside the single `// BEGIN APP_CONFIG` … `// END APP_CONFIG` block, any app generated from this blueprint automatically works with the reusable **Property Transit & Lifestyle MCP Server** (`mcp/server.mjs`) with **zero code changes**:
+
+* **Single Source of Truth + Hot Reload:** `mcp/lib/config-loader.mjs` extracts `APP_CONFIG` straight from `index.html` (or a standalone `.json` config via `--config` / `PROPERTY_CONFIG_PATH`) and automatically reloads whenever the file changes.
+* **Agent Planning Tools:** Exposes 7 structured tools (`get_property_overview`, `get_next_departures`, `get_route_details`, `search_spots`, `get_spot_details`, `find_nearby`, `plan_itinerary`), 4 MCP resources (`property://overview`, `property://routes`, `property://spots`, `property://blueprint`), and 2 planning prompts (`plan_day_trip`, `late_night_supper`).
+* **Smart Real-World Guardrails:** Evaluates schedules in the property's IANA timezone, enforces weekday/weekend express rules, optimizes outbound shuttle selection against midday timetable gaps, verifies opening hours (including closed days, split shifts, and overnight supper wrap-around), and warns when an itinerary runs past the final return shuttle.
+* **Dual Transport:** Runs over **stdio** by default (Antigravity, Claude Desktop, Cursor, Windsurf) or **Streamable HTTP** (`node mcp/server.mjs --http --port 3100`) for cloud/remote agents.
+
