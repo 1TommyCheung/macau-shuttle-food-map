@@ -1438,9 +1438,14 @@
     // END APP_CONFIG — GENERIC PROPERTY TRANSIT & LIFESTYLE ENGINE BELOW
     // =========================================================================
 
-    // Lookup maps derived from APP_CONFIG
-    const ROUTES_BY_ID = Object.fromEntries(APP_CONFIG.routes.map((r) => [r.id, r]));
-    const ROUTE_IDS = APP_CONFIG.routes.map((r) => r.id);
+    // Optional edge hydration when served via Cloudflare Workers HTMLRewriter
+    if (window.__CLOUDFLARE_HYDRATED_CONFIG__ && typeof window.__CLOUDFLARE_HYDRATED_CONFIG__ === 'object') {
+      Object.assign(APP_CONFIG, window.__CLOUDFLARE_HYDRATED_CONFIG__);
+    }
+
+    // Lookup maps derived from APP_CONFIG (mutable for live WebSocket sync)
+    let ROUTES_BY_ID = Object.fromEntries(APP_CONFIG.routes.map((r) => [r.id, r]));
+    let ROUTE_IDS = APP_CONFIG.routes.map((r) => r.id);
 
     // Application state
     let map;
@@ -3492,6 +3497,93 @@
     }
 
     // =========================================================================
+    // OPTIONAL CLOUDFLARE LIVE WEBSOCKET SYNC (ZERO-OP ON GITHUB PAGES / FILE://)
+    // =========================================================================
+    let liveSyncWs = null;
+    let liveSyncRetryMs = 1500;
+
+    function applyLiveConfigUpdate(nextCfg, meta = {}) {
+      if (!nextCfg || !nextCfg.property || !Array.isArray(nextCfg.routes)) return;
+      Object.assign(APP_CONFIG, nextCfg);
+
+      ROUTES_BY_ID = Object.fromEntries(APP_CONFIG.routes.map((r) => [r.id, r]));
+      ROUTE_IDS = APP_CONFIG.routes.map((r) => r.id);
+
+      const eventType = meta.eventType || 'config_updated';
+
+      if (eventType === 'plans_updated' || eventType === 'config_restored') {
+        activePlanId = (APP_CONFIG.plans && APP_CONFIG.plans[0]?.id) || null;
+      }
+
+      buildMapLayerControls();
+      renderSpotList();
+      renderSpotMarkers();
+      renderPlansPanel();
+      renderPlanMapOverlay();
+      renderRouteDetails();
+      renderVideoGallery();
+      renderPassport();
+      updateLiveCountdownBanner();
+
+      if (eventType === 'routes_updated' || eventType === 'config_restored') {
+        APP_CONFIG.routes.forEach((route) => {
+          const coords = route.encodedPath
+            ? decodePolyline(route.encodedPath)
+            : route.stops.map((s) => s.coords);
+          routeRoadCoords[route.id] = coords;
+          buildRouteLayer(route.id, coords);
+        });
+      }
+
+      if (eventType === 'plans_updated' && planVisible) {
+        fitMapToActivePlan();
+      }
+      updatePlanToggleButtons();
+
+      showToast('✨', meta.summary || 'Map updated live by AI Concierge');
+    }
+
+    function bootstrapCloudflareLiveSync() {
+      const syncCfg = window.__CLOUDFLARE_SYNC__;
+      if (!syncCfg || !syncCfg.wsPath || location.protocol === 'file:') return;
+
+      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const wsUrl = `${proto}//${location.host}${syncCfg.wsPath}`;
+
+      function connect() {
+        try {
+          liveSyncWs = new WebSocket(wsUrl);
+        } catch {
+          return;
+        }
+
+        liveSyncWs.addEventListener('open', () => {
+          liveSyncRetryMs = 1500;
+        });
+
+        liveSyncWs.addEventListener('message', (evt) => {
+          try {
+            const msg = JSON.parse(evt.data);
+            if (msg && msg.type === 'config_updated' && msg.config) {
+              applyLiveConfigUpdate(msg.config, msg);
+            }
+          } catch {
+            // Ignore non-JSON keepalive frames
+          }
+        });
+
+        liveSyncWs.addEventListener('close', () => {
+          setTimeout(() => {
+            liveSyncRetryMs = Math.min(liveSyncRetryMs * 1.8, 30000);
+            connect();
+          }, liveSyncRetryMs);
+        });
+      }
+
+      connect();
+    }
+
+    // =========================================================================
     // BOOTSTRAP APPLICATION
     // =========================================================================
     window.addEventListener('keydown', (e) => {
@@ -3510,6 +3602,7 @@
       renderPassport();
       updateLiveCountdownBanner();
       setInterval(updateLiveCountdownBanner, 1000);
+      bootstrapCloudflareLiveSync();
     });
   </script>
 </body>

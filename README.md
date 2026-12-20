@@ -87,6 +87,39 @@ npm run start:http
 
 ---
 
+## Cloudflare Edge Deployment (`cloudflare/`)
+
+Deploy the entire web app + real-time WebSocket live sync + remote Streamable HTTP MCP v2.0 server as a **single Cloudflare Worker** (runs on Cloudflare's **$0/mo Free Tier** for single-property use, or scales to multi-property `/p/:slug` hosting):
+
+- **Unified Worker + Static Assets:** Serves `index.html` hydrated at the edge via `HTMLRewriter`, `/api/config`, `/snapshot.html` (on-the-fly offline `.html` download), `/ws`, `/media/*` (R2), and `/mcp`.
+- **Per-Property Durable Object (`PropertyHubDO` — SQLite + WebSocket Hibernation):** Authoritative storage for spots/routes/videos/plans with automatic R2 pre-edit backups (`list_revisions` / `restore_revision`) and **<100ms live push** to open browser tabs (no page refresh needed when an AI agent calls `save_plan`!).
+- **Scoped Bearer Auth (`read` / `plan` / `admin`):** Set via Worker Secrets (`MCP_ADMIN_TOKEN`, `MCP_PLAN_TOKEN`, `MCP_READ_TOKEN`) or D1 hashed tokens (`REGISTRY_DB`).
+- **KV Research Cache & Weekly Cron:** Caches Nominatim geocodes, OSRM polylines, and YouTube checks in `RESEARCH_CACHE`; weekly Cron audits cover image & YouTube health into `SNAPSHOTS_R2`.
+
+### Local Dev & Production Deploy
+
+```bash
+cd cloudflare
+npm install
+npm test          # End-to-end Wrangler test (DO SQLite, WS live sync, scoped MCP, R2, multi-property)
+npm run dev       # Local preview at http://127.0.0.1:8787 (MCP at /mcp)
+```
+
+To deploy to your own Cloudflare account:
+```bash
+cd cloudflare
+npx wrangler d1 create property-explorer-registry
+npx wrangler kv namespace create RESEARCH_CACHE
+npx wrangler r2 bucket create property-explorer-snapshots
+# Paste the generated D1 database_id and KV id into cloudflare/wrangler.jsonc
+npm run db:migrate:remote
+npx wrangler secret put MCP_ADMIN_TOKEN
+npx wrangler secret put MCP_PLAN_TOKEN
+npm run deploy
+```
+
+---
+
 ## Replicating for Another Condo or City
 
-See [`replicable-design-build-blueprint.md`](./replicable-design-build-blueprint.md) for the canonical `APP_CONFIG` data contract, build-time polyline pre-baking workflow, MCP v2.0 integration, and multi-agent replication playbook.
+See [`replicable-design-build-blueprint.md`](./replicable-design-build-blueprint.md) for the canonical `APP_CONFIG` data contract, build-time polyline pre-baking workflow, MCP v2.0 integration, Cloudflare edge architecture, and multi-agent replication playbook.

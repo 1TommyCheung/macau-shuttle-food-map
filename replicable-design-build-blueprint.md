@@ -312,3 +312,15 @@ Because all property data lives inside the single `// BEGIN APP_CONFIG` … `// 
 * **Smart Real-World Guardrails:** Evaluates schedules in the property's IANA timezone, enforces weekday/weekend express rules, verifies opening hours (closed days, split shifts, overnight wrap), checks YouTube iframe embeddability, and supports `--readonly` mode for public HTTP deployments.
 * **Dual Transport:** Runs over **stdio** by default (Antigravity, Claude Desktop, Cursor, Windsurf) or **Streamable HTTP** (`node mcp/server.mjs --http --port 3100`) for cloud/remote agents.
 
+---
+
+## 9. Cloudflare Edge Deployment Architecture (`cloudflare/`)
+
+For remote AI agents and live real-time collaboration across mobile/desktop browsers, the same shared MCP tool engine (`mcp/lib/tools.mjs`, `schedule.mjs`, `planner.mjs`, `research.mjs`) runs natively on **Cloudflare Workers** via a `ConfigStore` storage adapter (`cloudflare/src/do-store.ts`):
+
+* **Unified Worker + Static Assets (`cloudflare/src/index.ts`):** Serves the single-file UI shell hydrated at the edge via `HTMLRewriter`, exposes Streamable HTTP MCP (`WebStandardStreamableHTTPServerTransport`) at `/mcp` and `/p/:slug/mcp`, streams R2 snapshots at `/media/*`, and provides on-the-fly offline exports at `/snapshot.html`.
+* **Per-Property Durable Object (`PropertyHubDO` — SQLite + WebSocket Hibernation):** Stores normalized `meta`, `routes`, `spots`, `videos`, `plans`, and `revisions` tables with strong read-after-write consistency, backs up pre-edit configs to R2 (`list_revisions` + `restore_revision`), updates KV edge cache, and pushes live `config_updated` frames over Hibernating WebSockets so open browser tabs update immediately without refreshing.
+* **Multi-Property Tenancy & Scoped Security:** D1 (`migrations/0001_registry.sql`) maps property slugs (`/p/:slug`) and SHA-256 hashed tokens (`read` = 10 tools, `plan` = 12 tools, `admin` = 19 tools including revision rollback).
+* **KV Research Cache & Weekly Cron:** `RESEARCH_CACHE` caches OSM Nominatim geocodes, OSRM polylines, and YouTube checks; a weekly Cron trigger (`0 3 * * 1`) audits media health into R2.
+
+

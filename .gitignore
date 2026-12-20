@@ -1,3 +1,8 @@
 node_modules/
 .DS_Store
 *.log
+snapshots/
+cloudflare/.wrangler/
+cloudflare/.dev.vars
+cloudflare/public/
+cloudflare/src/generated/

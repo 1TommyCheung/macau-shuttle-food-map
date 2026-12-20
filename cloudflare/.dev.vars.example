@@ -1,0 +1,5 @@
+# Copy to cloudflare/.dev.vars for local wrangler dev (never commit .dev.vars!)
+# For production, set via: npx wrangler secret put MCP_ADMIN_TOKEN
+MCP_ADMIN_TOKEN=dev-admin-token-change-me
+MCP_PLAN_TOKEN=dev-plan-token-change-me
+MCP_READ_TOKEN=dev-read-token-change-me

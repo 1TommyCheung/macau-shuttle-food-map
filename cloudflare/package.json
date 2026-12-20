@@ -1,0 +1,25 @@
+{
+  "name": "property-transit-explorer-cloudflare",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Workers + Durable Objects SQLite + Hibernating WebSockets + D1 + KV + R2 deployment for the Property Transit & Lifestyle Explorer and Remote MCP v2.0 server.",
+  "scripts": {
+    "sync-assets": "node scripts/sync-assets.mjs",
+    "dev": "npm run sync-assets && wrangler dev --port 8787",
+    "deploy": "npm run sync-assets && wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply REGISTRY_DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply REGISTRY_DB --remote",
+    "typecheck": "npm run sync-assets && tsc --noEmit",
+    "test": "node test/verify-cloudflare.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.27.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250401.0",
+    "typescript": "^5.8.0",
+    "wrangler": "^4.0.0"
+  }
+}
