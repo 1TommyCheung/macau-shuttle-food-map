@@ -97,9 +97,12 @@ export function enrichSpot(config, spot) {
   return {
     ...spot,
     nearestShuttleStop: nearestOnPreferred || nearestOverall,
-    googleMapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-      `${spot.name} ${config.locale.mapsRegion || ''}`.trim()
-    )}`,
+    googleMapsUrl:
+      Array.isArray(spot.coords) && spot.coords.length === 2
+        ? `https://www.google.com/maps/search/?api=1&query=${spot.coords[0]},${spot.coords[1]}`
+        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+            `${spot.name} ${config.locale.mapsRegion || ''}`.trim()
+          )}`,
     youtubeUrl: spot.videoId ? `https://www.youtube.com/watch?v=${spot.videoId}` : null,
   };
 }

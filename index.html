@@ -656,783 +656,1436 @@
 
   <script>
     // =========================================================================
-    // BEGIN APP_CONFIG — REPLACE ONLY THIS BLOCK TO REPLICATE FOR ANY PROPERTY
+    // BEGIN APP_CONFIG — ONLY EDIT THIS OBJECT WHEN REPLICATING FOR A NEW PROPERTY
     // =========================================================================
     const APP_CONFIG = {
-      property: {
-        title: 'Macau Shuttle & Food Adventure',
-        browserTitle: 'Macau Shuttle & Food Adventure — One Oasis Explorer',
-        subtitle: 'Interactive Map • T1 / C1 / M1-M2 Bus Routes • Eat & Watch Guide',
-        icon: '🇲🇴',
-        hubName: 'One Oasis',
-        hubLocalName: '金峰南岸',
-        hubReturnLabel: 'One Oasis / Sky Oasis',
-        countdownHeader: 'One Oasis Next Bus',
-        directionsHeader: 'How to reach from One Oasis',
-        storageKey: 'macau_foodie_stamps_v2',
-        theme: {
-          primary: '#1E3A5F',
-          accent: '#C89B3C',
-          mapBg: '#cde6f5',
-        },
+      "property": {
+        "title": "Macau Shuttle & Food Adventure",
+        "browserTitle": "Macau Shuttle & Food Adventure — One Oasis Explorer",
+        "subtitle": "Interactive Map • T1 / C1 / M1-M2 Bus Routes • Eat & Watch Guide",
+        "icon": "🇲🇴",
+        "hubName": "One Oasis",
+        "hubLocalName": "金峰南岸",
+        "hubReturnLabel": "One Oasis / Sky Oasis",
+        "countdownHeader": "One Oasis Next Bus",
+        "directionsHeader": "How to reach from One Oasis",
+        "storageKey": "macau_foodie_stamps_v2",
+        "theme": {
+          "primary": "#1E3A5F",
+          "accent": "#C89B3C",
+          "mapBg": "#cde6f5"
+        }
       },
-
-      locale: {
-        timeZone: 'Asia/Macau',
-        timeZoneLabel: 'Macau',
-        mapsRegion: 'Macau',
+      "locale": {
+        "timeZone": "Asia/Macau",
+        "timeZoneLabel": "Macau",
+        "mapsRegion": "Macau"
       },
-
-      ui: {
-        spotsTabLabel: 'Food Spots',
-        routesTabLabel: 'Bus Routes',
-        videosTabLabel: 'Videos',
-        passportTabLabel: 'Passport',
-        videoSectionTitle: 'Macau Food Adventure TV',
-        videoSectionSubtitle: 'Watch real food tours & jump straight to each restaurant on the map.',
-        spotsToggleLabel: '🍜 Food',
-        landmarksToggleLabel: '🏛️ Sights',
-        spotSingular: 'spot',
-        spotPlural: 'spots',
-        dishesLabel: 'Must-Try Dishes',
-        passportTitle: 'Official Foodie Passport',
-        passportPrompt: 'Tap any food spot on the map or list and hit <strong>"Stamp Passport"</strong> as you eat your way across Macau!',
-        passportRanks: [
-          { minPct: 0, title: 'Macau Nibbler 🥧' },
-          { minPct: 25, title: 'Shuttle Bus Foodie 🚌' },
-          { minPct: 50, title: 'Cotai & Taipa Legend 🔥' },
-          { minPct: 80, title: 'Grand Macanese Gourmet 👑' },
+      "ui": {
+        "spotsTabLabel": "Food Spots",
+        "routesTabLabel": "Bus Routes",
+        "videosTabLabel": "Videos",
+        "passportTabLabel": "Passport",
+        "videoSectionTitle": "Macau Food Adventure TV",
+        "videoSectionSubtitle": "Watch real food tours & jump straight to each restaurant on the map.",
+        "spotsToggleLabel": "🍜 Food",
+        "landmarksToggleLabel": "🏛️ Sights",
+        "spotSingular": "spot",
+        "spotPlural": "spots",
+        "dishesLabel": "Must-Try Dishes",
+        "passportTitle": "Official Foodie Passport",
+        "passportPrompt": "Tap any food spot on the map or list and hit <strong>\"Stamp Passport\"</strong> as you eat your way across Macau!",
+        "passportRanks": [
+          {
+            "minPct": 0,
+            "title": "Macau Nibbler 🥧"
+          },
+          {
+            "minPct": 25,
+            "title": "Shuttle Bus Foodie 🚌"
+          },
+          {
+            "minPct": 50,
+            "title": "Cotai & Taipa Legend 🔥"
+          },
+          {
+            "minPct": 80,
+            "title": "Grand Macanese Gourmet 👑"
+          }
+        ]
+      },
+      "map": {
+        "defaultCenter": [
+          22.155,
+          113.556
         ],
-      },
-
-      map: {
-        defaultCenter: [22.155, 113.556],
-        defaultZoom: 13,
-        quickZones: [
-          { id: 'ALL', label: '🗺️ Full Macau', textColor: '#334155', center: [22.158, 113.555], zoom: 13 },
-          { id: 'PENINSULA', label: '🏛️ Peninsula', textColor: '#be185d', center: [22.1925, 113.5435], zoom: 15 },
-          { id: 'TAIPA_COTAI', label: '🎰 Taipa & Cotai', textColor: '#ea580c', center: [22.1505, 113.5580], zoom: 15 },
-          { id: 'COLOANE', label: '🏡 One Oasis / Coloane', textColor: '#0f766e', center: [22.1268, 113.5562], zoom: 16 },
+        "defaultZoom": 13,
+        "quickZones": [
+          {
+            "id": "ALL",
+            "label": "🗺️ Full Macau",
+            "textColor": "#334155",
+            "center": [
+              22.158,
+              113.555
+            ],
+            "zoom": 13
+          },
+          {
+            "id": "PENINSULA",
+            "label": "🏛️ Peninsula",
+            "textColor": "#be185d",
+            "center": [
+              22.1925,
+              113.5435
+            ],
+            "zoom": 15
+          },
+          {
+            "id": "TAIPA_COTAI",
+            "label": "🎰 Taipa & Cotai",
+            "textColor": "#ea580c",
+            "center": [
+              22.1505,
+              113.558
+            ],
+            "zoom": 15
+          },
+          {
+            "id": "COLOANE",
+            "label": "🏡 One Oasis / Coloane",
+            "textColor": "#0f766e",
+            "center": [
+              22.1268,
+              113.5562
+            ],
+            "zoom": 16
+          }
         ],
-        landmarks: {
-          districts: [
-            { label: 'MACAU PENINSULA', coords: [22.1985, 113.5435] },
-            { label: 'TAIPA', coords: [22.1595, 113.5625] },
-            { label: 'COTAI STRIP', coords: [22.1458, 113.5605] },
-            { label: 'COLOANE', coords: [22.1215, 113.5620] },
-          ],
-          bridges: [
-            { label: '🌉 Sai Van Bridge', coords: [22.1725, 113.5395] },
-            { label: '🌉 Gov. Carvalho Bridge', coords: [22.1735, 113.5495] },
-            { label: '🌉 Friendship Bridge', coords: [22.1815, 113.5675] },
-          ],
-          sights: [
-            { name: "Ruins of St. Paul's", emoji: '🏛️', coords: [22.1975, 113.5409] },
-            { name: 'Macau Tower', emoji: '🗼', coords: [22.1797, 113.5367] },
-            { name: 'Eiffel Tower (Parisian)', emoji: '✨', coords: [22.1436, 113.5620] },
-            { name: 'Golden Reel (Studio City)', emoji: '🎡', coords: [22.1404, 113.5609] },
-            { name: 'Taipa Houses', emoji: '🏡', coords: [22.1530, 113.5594] },
-            { name: 'Giant Panda Pavilion', emoji: '🐼', coords: [22.1255, 113.5622] },
-            { name: 'Hac Sa Beach', emoji: '🏖️', coords: [22.1202, 113.5735] },
-          ],
-          transitLines: [
+        "landmarks": {
+          "districts": [
             {
-              name: 'Macao LRT Taipa Line 🚝',
-              color: '#10b981',
-              path: [
-                [22.1636, 113.5504],
-                [22.1566, 113.5515],
-                [22.1520, 113.5540],
-                [22.1462, 113.5567],
-                [22.1395, 113.5598],
-                [22.1445, 113.5675],
-                [22.1510, 113.5730],
-                [22.1578, 113.5762],
-                [22.1630, 113.5745],
+              "label": "MACAU PENINSULA",
+              "coords": [
+                22.1985,
+                113.5435
+              ]
+            },
+            {
+              "label": "TAIPA",
+              "coords": [
+                22.1595,
+                113.5625
+              ]
+            },
+            {
+              "label": "COTAI STRIP",
+              "coords": [
+                22.1458,
+                113.5605
+              ]
+            },
+            {
+              "label": "COLOANE",
+              "coords": [
+                22.1215,
+                113.562
+              ]
+            }
+          ],
+          "bridges": [
+            {
+              "label": "🌉 Sai Van Bridge",
+              "coords": [
+                22.1725,
+                113.5395
+              ]
+            },
+            {
+              "label": "🌉 Gov. Carvalho Bridge",
+              "coords": [
+                22.1735,
+                113.5495
+              ]
+            },
+            {
+              "label": "🌉 Friendship Bridge",
+              "coords": [
+                22.1815,
+                113.5675
+              ]
+            }
+          ],
+          "sights": [
+            {
+              "name": "Ruins of St. Paul's",
+              "emoji": "🏛️",
+              "coords": [
+                22.1975,
+                113.5409
+              ]
+            },
+            {
+              "name": "Macau Tower",
+              "emoji": "🗼",
+              "coords": [
+                22.1798,
+                113.5368
+              ]
+            },
+            {
+              "name": "Eiffel Tower (Parisian)",
+              "emoji": "✨",
+              "coords": [
+                22.1436,
+                113.562
+              ]
+            },
+            {
+              "name": "Golden Reel (Studio City)",
+              "emoji": "🎡",
+              "coords": [
+                22.1404,
+                113.5609
+              ]
+            },
+            {
+              "name": "Taipa Houses",
+              "emoji": "🏡",
+              "coords": [
+                22.15394,
+                113.55973
+              ]
+            },
+            {
+              "name": "Giant Panda Pavilion",
+              "emoji": "🐼",
+              "coords": [
+                22.12663,
+                113.55923
+              ]
+            },
+            {
+              "name": "Hac Sa Beach",
+              "emoji": "🏖️",
+              "coords": [
+                22.1202,
+                113.5735
+              ]
+            }
+          ],
+          "transitLines": [
+            {
+              "name": "Macao LRT Taipa Line 🚝",
+              "color": "#10b981",
+              "path": [
+                [
+                  22.1636,
+                  113.5504
+                ],
+                [
+                  22.1566,
+                  113.5515
+                ],
+                [
+                  22.152,
+                  113.554
+                ],
+                [
+                  22.1462,
+                  113.5567
+                ],
+                [
+                  22.1395,
+                  113.5598
+                ],
+                [
+                  22.1445,
+                  113.5675
+                ],
+                [
+                  22.151,
+                  113.573
+                ],
+                [
+                  22.1578,
+                  113.5762
+                ],
+                [
+                  22.163,
+                  113.5745
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "zones": [
+        {
+          "id": "ALL",
+          "label": "All Macau"
+        },
+        {
+          "id": "T1",
+          "label": "🚌 T1 Taipa"
+        },
+        {
+          "id": "C1",
+          "label": "🚌 C1 Cotai"
+        },
+        {
+          "id": "M1",
+          "label": "🚌 M1/M2 Peninsula"
+        },
+        {
+          "id": "COLOANE",
+          "label": "🌿 Coloane Hub"
+        }
+      ],
+      "routes": [
+        {
+          "id": "T1",
+          "shortLabel": "T1 Taipa",
+          "name": "T1 Taipa Route",
+          "localName": "T1 氹仔線",
+          "color": "#0D9488",
+          "effectiveDate": "2026/09/01",
+          "notes": "Stops at Central da Taipa Park (Nova City Tower 5) on Sat & Sun after 10:00. Veranda stop applies to departures after 10:00.",
+          "encodedPath": "}{`fCqdbtT??DKDM@I@ICKACCGGGCAk@ESCG`@EPKLKLQJq@`@KJELEP?L?HBJFZBANGLIJGDJE@EBGDIDMDWH]HE@C@C@CFCF?DJt@Lt@j@xDTzA@HV~A^hCr@rELx@?JAF?BABCDCDC@C@IB{A?IAEAGEIGUSEEECGAKEKCMCEAEAWGSCQ?G?}MEQAGACAE?MIEEEICEGOEGECMASE_@H]D[@o@@}ADsD@m@@wDAaCAoFIaBAi@?o@B_@DWFODQBYBQ@u@?o@A]E_@Eg@M_@E]CK?aD?YBK@WFMDWFC@UFUD_@?q@?OAgAAIAOAWGcBa@OAQAW?a@A_AC{@AsA?]?c@@q@?u@Be@By@D[BO@s@LE@I@uAZiA\\u@b@]Ju@b@e@Z[PYNULWJ}@X_ATaAL_AFc@@K?C?[@i@AUAC?UA_@?M?G@E?Q@A@CBC@C@G@G?G?GAGCGCEEEECG?CAAGEIGGGQMkEcBs@YsB{@q@YYK{Am@MGKIGGEGKSKSGIKGIGKCMAK?E?G?KAKCIGIEGKEEAC?CCICK?M?K@K?ADKDKFIHGHGJC@?HCB?JCJEJGFIFK@EpBaGTq@@E@G@G?G?G?I?GAGAGAGCGCEu@sAc@w@MUIMa@s@KSIOO_@ISMg@E[e@mDMcAIo@AICIEIEIEIGGGGGEIEGEICE?G@I@UL]\\_DtCcB~A]ZGFy@v@QNGJCL@L?F?JAFABCHGHGFIDK@I@CAG?CAMAK@KDOL{@x@eC~BgC`C}AvAIJGJEN@DLHJH@@JFVF|A`@TFD@@?THRH@?h@Xb@\\^XBBLLTUNMLMzDoDPSnBiBBATUTSJKNM~A{APOLMdB_BTUNTt@~@p@~@LPX\\|ArBLN?@@@?@QLmBhBMLMJgAbAKJYVv@`ANRFFJFJBJ@J@HCB?F?L@JBJDHFHHDF@BBJBL@L@VBT@THPHNXZJJ\\VNHdA^HDr@X~@^v@Xp@VlEfBF@D@L@N?BABABAD?FAF?H@HDFDDDDH@H@@TBRDP@b@@|@@@?jAGv@Iv@K|A[XMJE^St@a@^Sb@UFEZQ\\Od@Sd@OzAa@f@OjAQ^ERAb@Av@CVA^AfA?dD@j@?jE@z@Eh@@H?N?TBfA?l@@fBBhE@J?PCTETGFC`@OPGNEx@C~@BX@J@PBNJlAXRDP@zBB|EEjI@j@?bEBT?TAf@G^G\\Kl@WJGp@g@l@k@^i@R[`@iANq@Hk@@a@`@eX?eABS?CAM@MDMFIHIFCLCL?LBJHDBf@LjDrAVJ\\HNXENAH@H@FHh@N`APrADPVIXELCg@HWHd@~CBBB@D@D?HA@?l@QBANGLIJGTM\\WJKLOFEHCDALAF?DCFG@I@MDKDI?C@I@ICKACCGGGCAk@ESCG`@EPKLKLQJq@`@KJELEP?L?HBJFZBANGLIJGDJ`@|A",
+          "departures": [
+            "07:45",
+            "08:25",
+            "09:05",
+            "10:00",
+            "10:50",
+            "11:30",
+            "13:30",
+            "14:25",
+            "15:15",
+            "16:10",
+            "17:05",
+            "18:00",
+            "19:00"
+          ],
+          "stops": [
+            {
+              "code": "T1",
+              "name": "One Oasis (Upper-Right Loop Departure)",
+              "cn": "金峰南岸 (棕櫚圓形地右上角發車)",
+              "coords": [
+                22.12815,
+                113.55737
+              ]
+            },
+            {
+              "code": "T2",
+              "name": "Grand Oasis (Lot 8)",
+              "cn": "金峰名鑄 (地段八・榕樹街)",
+              "coords": [
+                22.12922,
+                113.55585
+              ]
+            },
+            {
+              "code": "T3",
+              "name": "Broadway Macau",
+              "cn": "蓮花海濱大馬路/百老匯 (T423)",
+              "coords": [
+                22.14579,
+                113.55236
+              ]
+            },
+            {
+              "code": "T4",
+              "name": "Garden of Flower City",
+              "cn": "花城公園 (T339)",
+              "coords": [
+                22.15613,
+                113.55713
+              ]
+            },
+            {
+              "code": "T5",
+              "name": "Central da Taipa Park (Nova City T5)",
+              "cn": "氹仔中央公園 (近濠庭都會第五座)",
+              "coords": [
+                22.15868,
+                113.55573
               ],
+              "note": "Sat & Sun after 10:00"
             },
-          ],
+            {
+              "code": "T6",
+              "name": "Supreme Flower City",
+              "cn": "至尊花城 (成都街/基馬拉斯大馬路)",
+              "coords": [
+                22.15685,
+                113.55455
+              ]
+            },
+            {
+              "code": "T7",
+              "name": "Galaxy-1",
+              "cn": "蓮花海濱大馬路/銀河-1 (T420)",
+              "coords": [
+                22.14932,
+                113.55163
+              ]
+            },
+            {
+              "code": "T8",
+              "name": "Veranda",
+              "cn": "南岸都匯 (10:00後)",
+              "coords": [
+                22.12935,
+                113.5572
+              ],
+              "note": "Departures after 10:00"
+            },
+            {
+              "code": "T9",
+              "name": "One Oasis (Upper-Right Loop Return)",
+              "cn": "金峰南岸 (棕櫚圓形地右上角回程)",
+              "coords": [
+                22.12803,
+                113.55744
+              ]
+            },
+            {
+              "code": "T10",
+              "name": "Sky Oasis (Lot 7)",
+              "cn": "金峰名匯 (地段七)",
+              "coords": [
+                22.12845,
+                113.55635
+              ]
+            }
+          ]
         },
-      },
-
-      zones: [
-        { id: 'ALL', label: 'All Macau' },
-        { id: 'T1', label: '🚌 T1 Taipa' },
-        { id: 'C1', label: '🚌 C1 Cotai' },
-        { id: 'M1', label: '🚌 M1/M2 Peninsula' },
-        { id: 'COLOANE', label: '🌿 Coloane Hub' },
+        {
+          "id": "C1",
+          "shortLabel": "C1 Cotai",
+          "name": "C1 Cotai Route",
+          "localName": "C1 金光大道線",
+          "color": "#EA580C",
+          "effectiveDate": "2026/09/01",
+          "notes": "CS-1/2/3/4 are weekday (Mon–Fri) single-transit morning/afternoon express buses. 21:30 (CS-5) extends to Wynn Macau & New Yaohan.",
+          "encodedPath": "eu`fCubbtTDHHV?FBN@T?PCNCDGJGFGBKDM@K?OAMCIAKEMGQKOMOMOUOUKUACEMEGECICC?C?E?G@GFQNQNOJQJMJE@EBGDIDMDWH]HE@C@C@CFCF?DJt@Lt@j@xDTzA@HV~A^hCr@rELx@?JAF?BABCDCDC@C@IB{A?IAEAGEIGUSEEECGAKEKCMCEAEAWGSCQ?G?}MEQAGACAE?MIEEEICEGOEGECMASE_@H]D[@o@@}ADsD@m@@wDAaCAoFIaBAi@?o@B_@DWFODQBYBQ@u@?o@A]EOGKMGOAQ@SFOJMPGNENMPSFODOBU@Q\\sL@O@O@KBIFMFMDKDKBM@MBODY?I@K?KAK?GAKAGCIAGEKIOIMSYs@_AGKKWEIEKEQG_@AMCYDIDs@FoBB_@BOBMFQFG\\Oz@y@LKFGFEHCHA@?B?B?DCBCBC@C@GDyAAMEMM[CGCGCK@U@M@YHyBDyA@Y?M?KEQMMKOIQKSIGIEIEUAOAY?iDGy@CcDGs@AG?i@Aa@Ag@A]AmAA{AEyDGkDGeBCuDIa@Am@AmDGaEIuEIQ@QHSFGJCNAHAL@V@^Hh@BTXxAXnAPz@Px@Jd@N|AZtDF~BBlA?L@d@@j@A`@?ZAj@Ab@Gl@Gb@OfAShAAHOt@]xASx@Qn@Mf@Yz@Ql@[bAKZKZCJoA|EGNMb@Ux@]jAKXWv@IVADCFGL@@?H?HAHCFCFGFA@CBC@C@G@G?G?GAGCGCEEEECG?CAAGEIGGGQMkEcBs@YsB{@q@YYK{Am@MGKIGGEGKSKSGIKGIGKCMAK?E?G?KAKCIGIEGKEEAC?CCICK?M?K@K?ADKDKFIHGHGJC@?HCB?JCJEJGFIFK@EpBaGTq@@E@G@G?G?G?I?GAGAGAGCGCEu@sAc@w@MUIMa@s@KSIOO_@ISMg@E[e@mDMcAIo@AICIEIEIEIGGGGGEIEGEICE?G@I@UL]\\_DtCLN~AvBNPPTbBzBPRNTt@~@p@~@LPX\\|ArBLN?@@@?@QLmBhBMLMJgAbAKJYVv@`ANRFFJFJBJ@J@HCB?F?L@JBJDHFHHDF@BBJBL@L@VBT@THPHNXZJJ\\VNHdA^HDr@X~@^v@Xp@VlEfBF@D@L@N?BABABAD?FAF?H@HDFDDDDH@H@@TBRDP@b@@|@@@?jAGv@Iv@K|A[XMJE^St@a@^Sb@UFEZQ\\Od@Sd@OzAa@f@OjAQ^ERAb@Av@CVA^AfA?dD@j@?jE@z@Eh@@H?N?TBfA?l@@fBBhE@J?PCTETGFC`@OPGNEx@C~@BX@J@PBNJlAXRDP@zBB|EEjI@j@?bEBT?TAf@G^G\\Kl@WJGp@g@l@k@^i@R[`@iANq@Hk@@a@`@eX?eABS?CAM@MDMFIHIFCLCL?LBJHDBf@LjDrAVJ\\HNXENAH@H@FHh@N`APrADPVIXELCg@HWHd@~CBBB@D@D?HA@?l@QBANGLIJGTM\\WJKLOFEHCDALAF?DCFG@I@MDKDMHIHGFCJCN?L?L@NDHBHDRPTTDDPRFJFJFLHV?FBN@T?PCNCDGJGFGBKDM@K?OAMCIAKEMGQKOMOMOUOUKUACEMEGECICC?C?E?G@GFQNQNOJQJMJ`@|A",
+          "departures": [
+            "07:30",
+            {
+              "time": "08:00",
+              "tag": "CS-1",
+              "days": "weekday"
+            },
+            {
+              "time": "08:10",
+              "tag": "CS-2",
+              "days": "weekday"
+            },
+            "08:20",
+            {
+              "time": "08:45",
+              "tag": "CS-3",
+              "days": "weekday"
+            },
+            "09:10",
+            "10:20",
+            "12:20",
+            "13:15",
+            "14:10",
+            "15:00",
+            "15:50",
+            {
+              "time": "16:30",
+              "tag": "CS-4",
+              "days": "weekday"
+            },
+            "16:40",
+            "17:35",
+            "18:30",
+            "19:30",
+            "20:30",
+            {
+              "time": "21:30",
+              "tag": "CS-5",
+              "days": "daily"
+            }
+          ],
+          "stops": [
+            {
+              "code": "C1",
+              "name": "One Oasis (Lower-Right Bus Bay)",
+              "cn": "金峰南岸 (紫荊街右下角巴士站發車)",
+              "coords": [
+                22.12702,
+                113.5571
+              ]
+            },
+            {
+              "code": "C2",
+              "name": "Grand Oasis (Lot 8)",
+              "cn": "金峰名鑄 (地段八・榕樹街)",
+              "coords": [
+                22.12922,
+                113.55585
+              ]
+            },
+            {
+              "code": "C3",
+              "name": "Lotus LRT Station",
+              "cn": "蓮花輕軌站 (ST18)",
+              "coords": [
+                22.13948,
+                113.55983
+              ]
+            },
+            {
+              "code": "C4",
+              "name": "Parisian Macau",
+              "cn": "連貫公路/巴黎人",
+              "coords": [
+                22.14473,
+                113.56345
+              ]
+            },
+            {
+              "code": "C5",
+              "name": "The Venetian Macau",
+              "cn": "連貫公路/威尼斯人",
+              "coords": [
+                22.14925,
+                113.56368
+              ]
+            },
+            {
+              "code": "C6",
+              "name": "Pai Kok / Galaxy",
+              "cn": "排角/銀河",
+              "coords": [
+                22.15063,
+                113.55462
+              ]
+            },
+            {
+              "code": "C7",
+              "name": "Garden of Flower City",
+              "cn": "花城公園 (T339)",
+              "coords": [
+                22.15613,
+                113.55713
+              ]
+            },
+            {
+              "code": "C8",
+              "name": "Supreme Flower City",
+              "cn": "至尊花城 (成都街/基馬拉斯大馬路)",
+              "coords": [
+                22.15685,
+                113.55455
+              ]
+            },
+            {
+              "code": "C9",
+              "name": "Galaxy-1",
+              "cn": "蓮花海濱大馬路/銀河-1 (T420)",
+              "coords": [
+                22.14932,
+                113.55163
+              ]
+            },
+            {
+              "code": "C10",
+              "name": "Veranda",
+              "cn": "南岸都匯 (10:00後)",
+              "coords": [
+                22.12935,
+                113.5572
+              ],
+              "note": "Departures after 10:00"
+            },
+            {
+              "code": "C11",
+              "name": "One Oasis (Lower-Right Return)",
+              "cn": "金峰南岸 (紫荊街右下角回程)",
+              "coords": [
+                22.12708,
+                113.55718
+              ]
+            },
+            {
+              "code": "C12",
+              "name": "Sky Oasis (Lot 7)",
+              "cn": "金峰名匯 (地段七)",
+              "coords": [
+                22.12845,
+                113.55635
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M1",
+          "shortLabel": "M1/M2 Macau",
+          "name": "M1/M2 Macau Route",
+          "localName": "M1/M2 澳門線",
+          "color": "#BE185D",
+          "effectiveDate": "2026/09/01",
+          "notes": "Crosses Sai Van Bridge to Wynn Macau & New Yaohan (drop-off at S. Agostinho on 18:10–20:30). MS-1~MS-7 are weekday (Mon–Fri) single-transit morning buses.",
+          "encodedPath": "{u`fCwcbtTBDNVFLHV?FBN@T?PCNCDGJGFGBKDM@K?OAMCIAKEMGQKOMOMOUOUKUACEMEGECICC?C?E?G@GFQNQNOJQJMJE@EBGDIDMDWH]HE@C@C@CFCF?DJt@Lt@j@xDTzA@HV~A^hCr@rELx@?JAF?BABCDCDC@C@IB{A?IAEAGEIGUSEEECGAKEKCMCEAEAWGSCQ?G?}MEQAGACAE?MIEEEICEGOEGECMASE_@H]D[@o@@}ADsD@m@@wDAaCAoFIaBAi@?o@B_@DWFODQBYBQ@u@?o@A]E_@Eg@M_@E]CK?aD?YBK@WFMDWFC@UFUD_@?q@?OAgAAIAOAWGcBa@OAQAW?a@A_AC{@AsA?aA@q@?u@Be@By@D[BO@s@LE@I@uAZiA\\u@b@]Ju@b@e@Z[PYNULWJ}@X_ATaAL_AFc@@K?C?[@i@AUAC?UA_@?M?G@E?Q@A@CBC@C@EPCJELAPAN@H?D@D@FD^BLBLBRNv@@LBT@T@fAD|L?j@?JAHCLEREJELaE~FaGdJg@z@c@h@a@\\e@\\]RkA^mBd@y@PyBd@kEdAcG~@wBRe@F_ADy@Dq@?aCPuALcDb@_Er@kDr@]De@BUDYHcAZiA^cBl@u}@t^s@XgGfD_Ap@aA|@KFKFKFKDMBMBM@M@M?MAMAKCMEKEMGIGKIIIIIGKGMEKEMCOCMAO?M?O?MBO@MDMDMDMHMDIPUFKFKFMBMDMBM@O@M?OAoACu@@kBE]Kg@Mm@Wy@e@mAc@aAuCqGeB_EUq@Yy@Qs@WcAS}@Q_A]eCMiAw@yGgA{JEe@Ic@Kc@Y_AWi@Q]CCS[qAcBKMQUKIg@k@{@aAc@g@QUKOW[QWKOQYYHcBj@UHo@TkA^EBQFSFs@Vi@PYJ_@Lu@VuBr@aCx@C@A@CB?@AB?B?B?B@BRx@JZj@rBHZPp@X`A@`AX`Ab@~AHZ@BBDBDBBBBBBBBDB@@H?H@H@H@HBFDHDB@BBFFDDDHDFDH@F@@BH@H?B@F?H?J?HAHAJAHCHEHCFEHEFGDA@EDGDGBIDIBG@I@I@I?IAI?]?UA[@KBMBUHOFEDEB_@^IHOPi@d@CBKJIJIFk@p@_A`AOPIJ}@`Ai@j@e@f@?@A@A@?BA@?@AB?@?B?@?@?B@@?B@@?@@B@@@@TVb@d@TV@B@B@B@B@B?B@B?BLZJNNNLHRLf@`@`@X`@VRLHF`@TTLLFJRBN@NAJADERCFcAhBc@j@s@~@CB@@Z^BBx@zAd@|@??@@Z^x@bADDfA~@b@^LTJRZr@T`A@FF^Jt@t@jD?BBDHHpAtABBFF@@\\n@DNDR@n@SXSXA@INHF\\RRTRTNVLVLVLVNTPRPRRPTN^Tj@ZXNJBZJXHr@Vz@Vh@JTBNBRBVBZ@\\?f@AL?XC^EZEVGZIXIPGb@O^OVOPKTKPMRO^UTSFEFILQJQHO`@m@LQLQLQLWJSLa@R{@Ja@LYLWLQJMTWTONMRIj@UfOgGdSgIrh@cTlAg@dBm@jA_@bA[h@YTQTQZMp@UnAWvAYhASrASfAMx@KZEl@KJAHCFMLMHIHEJEJALAJ?J@LBHDHDh@PP@vDOhE_@lC_@tHkBl@QXQLKLMPW^a@PMTKFATG^CR?f@Ih@Md@U\\W`@_@Z_@X_@dDgFRYbEcGFYDU@W?YIeMAe@A]CUCWG]e@sCCQ?CAQ?]AO?W?CAAAI?I?MDKDIDCBCBABABAD?FAF?H@HDFDDDDH@H@@TBRDP@b@@|@@@?jAGv@Iv@K|A[XMJE^StAu@b@UFEZQ\\Od@Sd@OzAa@f@OjAQ^ERAb@Av@CVA^AfA?dD@j@?jE@z@Eh@@H?N?TBfA?l@@fBBhE@J?PCTETGFC`@OPGNEx@C~@BX@J@PBNJlAXRDP@zBB|EEjI@j@?bEBT?TAf@G^G\\Kl@WJGp@g@l@k@^i@R[`@iANq@Hk@@a@`@eX?eABS?CAM@MDMFIHIFCLCL?LBJHDBf@LjDrAVJ\\HNXENAH@H@FHh@N`APrADPVIXELCg@HWHd@~CBBB@D@D?HA@?l@QBANGLIJGTM\\WJKLOFEHCDALAF?DCFG@I@MDKDMHIHGFCJCN?L?L@NDHBHDRPTTDDBALKDGFG?GAMICI?CBAB@BPTEFQLPRNVFLHV?FBN@T?PCNCDGJGFGBKDM@K?OAMCIAKEMGQKOMOMOUOUKUACEMEGECICC?C?E?G@GFQNQNOJQJMJ`@|A",
+          "departures": [
+            {
+              "time": "07:15",
+              "tag": "MS-1",
+              "days": "weekday"
+            },
+            {
+              "time": "07:20",
+              "tag": "MS-2",
+              "days": "weekday"
+            },
+            {
+              "time": "07:45",
+              "tag": "MS-3",
+              "days": "weekday"
+            },
+            "08:00",
+            {
+              "time": "08:15",
+              "tag": "MS-4",
+              "days": "weekday"
+            },
+            {
+              "time": "08:25",
+              "tag": "MS-5",
+              "days": "weekday"
+            },
+            "08:30",
+            {
+              "time": "08:35",
+              "tag": "MS-7",
+              "days": "weekday"
+            },
+            "09:00",
+            "09:30",
+            "10:15",
+            "11:00",
+            "12:00",
+            "12:30",
+            "13:30",
+            "14:15",
+            "14:45",
+            "15:30",
+            "16:00",
+            "16:45",
+            "17:40",
+            "18:00",
+            {
+              "time": "18:10",
+              "tag": "MS-8",
+              "days": "daily"
+            },
+            "18:45",
+            "19:30",
+            "20:30"
+          ],
+          "stops": [
+            {
+              "code": "M1",
+              "name": "One Oasis (Lower-Right Bus Bay)",
+              "cn": "金峰南岸 (紫荊街右下角巴士站發車)",
+              "coords": [
+                22.12716,
+                113.55726
+              ]
+            },
+            {
+              "code": "M2",
+              "name": "Grand Oasis (Lot 8)",
+              "cn": "金峰名鑄 (地段八・榕樹街)",
+              "coords": [
+                22.12922,
+                113.55585
+              ]
+            },
+            {
+              "code": "M3",
+              "name": "Wynn Macau",
+              "cn": "永利澳門 (仙德麗街)",
+              "coords": [
+                22.18914,
+                113.54622
+              ]
+            },
+            {
+              "code": "M4",
+              "name": "New Yaohan / S. Agostinho",
+              "cn": "新八佰伴 / 巴掌圍 (只落客)",
+              "coords": [
+                22.191,
+                113.5404
+              ],
+              "note": "S. Agostinho Drop-off (22.1906, 113.5388)"
+            },
+            {
+              "code": "M5",
+              "name": "Veranda",
+              "cn": "南岸都匯 (10:00後)",
+              "coords": [
+                22.12935,
+                113.5572
+              ],
+              "note": "Departures after 10:00"
+            },
+            {
+              "code": "M6",
+              "name": "One Oasis (Lower-Right Return)",
+              "cn": "金峰南岸 (紫荊街右下角回程)",
+              "coords": [
+                22.12724,
+                113.55733
+              ]
+            },
+            {
+              "code": "M7",
+              "name": "Sky Oasis (Lot 7)",
+              "cn": "金峰名匯 (地段七)",
+              "coords": [
+                22.12845,
+                113.55635
+              ]
+            }
+          ]
+        }
       ],
-
-      routes: [
+      "spots": [
         {
-          id: 'T1',
-          shortLabel: 'T1 Taipa',
-          name: 'T1 Taipa Route',
-          localName: 'T1 氹仔線',
-          color: '#0D9488',
-          effectiveDate: '2026/09/01',
-          notes: 'Stops at Central da Taipa Park (Nova City Tower 5) on Sat & Sun after 10:00. Veranda stop applies to departures after 10:00.',
-          // Pre-baked OSRM full road geometry (zero runtime API calls required)
-          encodedPath: "}{`fCqdbtT??DKDM@I@ICKACCGGGCAk@ESCG`@EPKLKLQJq@`@KJELEP?L?HBJFZBANGLIJGDJE@EBGDIDMDWH]HE@C@C@CFCF?DJt@Lt@j@xDTzA@HV~A^hCr@rELx@?JAF?BABCDCDC@C@IB{A?IAEAGEIGUSEEECGAKEKCMCEAEAWGSCQ?G?}MEQAGACAE?MIEEEICEGOEGECMASE_@H]D[@o@@}ADsD@m@@wDAaCAoFIaBAi@?o@B_@DWFODQBYBQ@u@?o@A]E_@Eg@M_@E]CK?aD?YBK@WFMDWFC@UFUD_@?q@?OAgAAIAOAWGcBa@OAQAW?a@A_AC{@AsA?]?c@@q@?u@Be@By@D[BO@s@LE@I@uAZiA\\u@b@]Ju@b@e@Z[PYNULWJ}@X_ATaAL_AFc@@K?C?[@i@AUAC?UA_@?M?G@E?Q@A@CBC@C@G@G?G?GAGCGCEEEECG?CAAGEIGGGQMkEcBs@YsB{@q@YYK{Am@MGKIGGEGKSKSGIKGIGKCMAK?E?G?KAKCIGIEGKEEAC?CCICK?M?K@K?ADKDKFIHGHGJC@?HCB?JCJEJGFIFK@EpBaGTq@@E@G@G?G?G?I?GAGAGAGCGCEu@sAc@w@MUIMa@s@KSIOO_@ISMg@E[e@mDMcAIo@AICIEIEIEIGGGGGEIEGEICE?G@I@UL]\\_DtCcB~A]ZGFy@v@QNGJCL@L?F?JAFABCHGHGFIDK@I@CAG?CAMAK@KDOL{@x@eC~BgC`C}AvAIJGJEN@DLHJH@@JFVF|A`@TFD@@?THRH@?h@Xb@\\^XBBLLTUNMLMb@_@vCoCPSrBkBTUTSJKNM~A{APOLMdB_BTUNTt@~@p@~@LPX\\|ArBLN?@@@?@QLmBhBMLMJgAbAKJYVv@`ANRFFJFJBJ@J@HCB?F?L@JBJDHFHHDF@BBJBL@L@VBT@THPHNXZJJ\\VNHdA^HDr@X~@^v@Xp@VlEfBF@D@L@N?BABABAD?FAF?H@HDFDDDDH@H@@TBRDP@b@@|@@@?jAGv@Iv@K|A[XMJE^St@a@^Sb@UFEZQ\\Od@Sd@OzAa@f@OjAQ^ERAb@Av@CVA^AfA?dD@j@?jE@z@Eh@@H?N?TBfA?l@@fBBhE@J?PCTETGFC`@OPGNEx@C~@BX@J@PBNJlAXRDP@zBB|EEjI@j@?bEBT?TAf@G^G\\Kl@WJGp@g@l@k@^i@R[`@iANq@Hk@@a@`@eX?eABS?CAM@MDMFIHIFCLCL?LBJHDBf@LjDrAVJ\\HNXENAH@H@FHh@N`APrADPVIf@IMBYDWHd@~CBBB@D@D?HA@?l@QBANGLIJGTM\\WJKLOFEHCDALAF?DCFG@I@MDKDI?C@I@ICKACCGGGCAk@ESCG`@EPKLKLQJq@`@KJELEP?L?HBJFZBANGLIJGDJ`@|A",
-          departures: [
-            '07:45', '08:25', '09:05', '10:00', '10:50', '11:30',
-            '13:30', '14:25', '15:15', '16:10', '17:05', '18:00', '19:00',
+          "id": "mou-sam-taipa",
+          "name": "Mou Sam Noodle House (Taipa)",
+          "cn": "武三廣潮福粉麵食館 (氹仔南新花園)",
+          "emoji": "🦪",
+          "category": "noodles",
+          "isNew": true,
+          "zone": "T1",
+          "zoneLabel": "Taipa • T1 / C1",
+          "rating": "4.6",
+          "coords": [
+            22.158,
+            113.54946
           ],
-          stops: [
-            { code: 'T1', name: 'One Oasis (Upper-Right Loop Departure)', cn: '金峰南岸 (棕櫚圓形地右上角發車)', coords: [22.12815, 113.55737] },
-            { code: 'T2', name: 'Grand Oasis (Lot 8)', cn: '金峰名鑄 (地段八・榕樹街)', coords: [22.12922, 113.55585] },
-            { code: 'T3', name: 'Broadway Macau', cn: '蓮花海濱大馬路/百老匯 (T423)', coords: [22.14579, 113.55236] },
-            { code: 'T4', name: 'Garden of Flower City', cn: '花城公園 (T339)', coords: [22.15613, 113.55713] },
-            { code: 'T5', name: 'Central da Taipa Park (Nova City T5)', cn: '氹仔中央公園 (近濠庭都會第五座)', coords: [22.16015, 113.55445], note: 'Sat & Sun after 10:00' },
-            { code: 'T6', name: 'Supreme Flower City', cn: '至尊花城 (成都街/基馬拉斯大馬路)', coords: [22.15685, 113.55455] },
-            { code: 'T7', name: 'Galaxy-1', cn: '蓮花海濱大馬路/銀河-1 (T420)', coords: [22.14932, 113.55163] },
-            { code: 'T8', name: 'Veranda', cn: '南岸都匯 (10:00後)', coords: [22.12935, 113.55720], note: 'Departures after 10:00' },
-            { code: 'T9', name: 'One Oasis (Upper-Right Loop Return)', cn: '金峰南岸 (棕櫚圓形地右上角回程)', coords: [22.12803, 113.55744] },
-            { code: 'T10', name: 'Sky Oasis (Lot 7)', cn: '金峰名匯 (地段七)', coords: [22.12845, 113.55635] },
+          "shuttleTip": "Take T1 to Central da Taipa Park (T5) or Supreme Flower City (T6), then walk ~5–6 mins west along Av. de Kwong Tung to Nam San Garden Block 6 (#132).",
+          "busRoute": "T1",
+          "address": "Shop L, G/F, Block 6, Nam San Garden, 132 Av. de Kwong Tung (澳門氹仔廣東大馬路116A–142F號南新花園第六座地下L座・132號門牌), Taipa",
+          "hours": "Tue–Sun 10:00 – 20:00 (Closed Mon)",
+          "dishes": [
+            "肉碎蠔仔米粉 (Oyster & Minced Pork Rice Vermicelli)",
+            "雙丸貴刁 / 豬雜米 (Twin Meatball Kway Teow / Pork Offal)",
+            "秘製酸辣辣椒圈・牛腩腸粉 (Pickled Chili Rings & Brisket Cheong Fun)"
           ],
+          "description": "Beloved Taipa local hideaway packed with Macau residents at mealtimes! Famous for sweet pork-bone broth loaded with plump oysters, bouncy handmade meatballs, pork offal, and their addictive house-pickled sour-spicy chili rings (酸辣辣椒圈).",
+          "image": "https://images.unsplash.com/photo-1555126634-323283e090fa?auto=format&fit=crop&w=900&q=80",
+          "videoId": "57SLZGkymL0",
+          "videoTitle": "【澳門篇】廣潮福粉麵食館｜大大碗肥蠔豬骨湯粉麵！"
         },
         {
-          id: 'C1',
-          shortLabel: 'C1 Cotai',
-          name: 'C1 Cotai Route',
-          localName: 'C1 金光大道線',
-          color: '#EA580C',
-          effectiveDate: '2026/09/01',
-          notes: 'CS-1/2/3/4 are weekday (Mon–Fri) single-transit morning/afternoon express buses. 21:30 (CS-5) extends to Wynn Macau & New Yaohan.',
-          encodedPath: "eu`fCubbtTDHHV?FBN@T?PCNCDGJGFGBKDM@K?OAMCIAKEMGQKOMOMOUOUKUACEMEGECICC?C?E?G@GFQNQNOJQJMJE@EBGDIDMDWH]HE@C@C@CFCF?DJt@Lt@j@xDTzA@HV~A^hCr@rELx@?JAF?BABCDCDC@C@IB{A?IAEAGEIGUSEEECGAKEKCMCEAEAWGSCQ?G?}MEQAGACAE?MIEEEICEGOEGECMASE_@H]D[@o@@}ADsD@m@@wDAaCAoFIaBAi@?o@B_@DWFODQBYBQ@u@?o@A]EOGKMGOAQ@SFOJMPGNENMPSFODOBU@Q\\sL@O@O@KBIFMFMDKDKBM@MBODY?I@K?KAK?GAKAGCIAGEKIOIMSYs@_AGKKWEIEKEQG_@AMCYDIDs@FoBB_@BOBMFQFG\\Oz@y@LKFGFEHCHA@?B?B?DCBCBC@C@GDyAAMEMM[CGCGCK@U@M@YHyBDyA@Y?M?KEQMMKOIQKSIGIEIEUAOAY?iDGy@CcDGs@AG?i@Aa@Ag@A]AmAA{AEyDGkDGeBCuDIa@Am@AmDGyBE}GMQ@QHSFGJCNAHAL@V@^Hh@BTXxAXnAPz@Px@Jd@N|AZtDF~BBlA?L@d@@j@A`@?ZAj@Ab@Gl@Gb@OfAShAAHOt@]xASx@Qn@Mf@k@hB[bAKZKZCJoA|EGNMb@Ux@]jAKXWv@IVADCFGL@@?H?HAHCFCFGFA@CBC@C@G@G?G?GAGCGCEEEECG?CAAAI?I?MDKDIDCBCBABABAD?DI@CDGJUJYRs@dAaDBIFOFS@EBIn@sBf@sADOf@_BDOTs@^mADM@Gb@gBHa@Ji@BIDEFGHCHAB?L?Ot@]xASx@Qn@Mf@k@hB[bAKZKZCJoA|EGNMb@Ux@]jAKXWv@IVADCFGL@@?H?HAHCFCFGFA@CBC@C@G@G?G?GAGCGCEEEECG?CAAGEIGGGQMkEcBs@YsB{@q@YYK{Am@MGKIGGEGKSKSGIKGIGKCMAK?E?G?KAKCIGIEGKEEAC?CCICK?M?K@K?ADKDKFIHGHGJC@?HCB?JCJEJGFIFK@EpBaGTq@@E@G@G?G?G?I?GAGAGAGCGCEu@sAc@w@MUIMa@s@KSIOO_@ISMg@E[e@mDMcAIo@AICIEIEIEIGGGGGEIEGEICE?G@I@UL]\\_DtCLN~AvBNPPTbBzBPRNTt@~@p@~@LPX\\|ArBLN?@@@?@QLmBhBMLMJgAbAKJYVv@`ANRFFJFJBJ@J@HCB?F?L@JBJDHFHHDF@BBJBL@L@VBT@THPHNXZJJ\\VNHdA^HDr@X~@^v@Xp@VlEfBF@D@L@N?BABABAD?FAF?H@HDFDDDDH@H@@TBRDP@b@@|@@@?jAGv@Iv@K|A[XMJE^St@a@^Sb@UFEZQ\\Od@Sd@OzAa@f@OjAQ^ERAb@Av@CVA^AfA?dD@j@?jE@z@Eh@@H?N?TBfA?l@@fBBhE@J?PCTETGFC`@OPGNEx@C~@BX@J@PBNJlAXRDP@zBB|EEjI@j@?bEBT?TAf@G^G\\Kl@WJGp@g@l@k@^i@R[`@iANq@Hk@@a@`@eX?eABS?CAM@MDMFIHIFCLCL?LBJHDBf@LjDrAVJ\\HNXENAH@H@FHh@N`APrADPVIf@IMBYDWHd@~CBBB@D@D?HA@?l@QBANGLIJGTM\\WJKLOFEHCDALAF?DCFG@I@MDKDMHIHGFCJCN?L?L@NDHBHDRPTTDDPRFJFJFLHV?FBN@T?PCNCDGJGFGBKDM@K?OAMCIAKEMGQKOMOMOUOUKUACEMEGECICC?C?E?G@GFQNQNOJQJMJ`@|A",
-          departures: [
-            '07:30',
-            { time: '08:00', tag: 'CS-1', days: 'weekday' },
-            { time: '08:10', tag: 'CS-2', days: 'weekday' },
-            '08:20',
-            { time: '08:45', tag: 'CS-3', days: 'weekday' },
-            '09:10', '10:20', '12:20', '13:15', '14:10', '15:00', '15:50',
-            { time: '16:30', tag: 'CS-4', days: 'weekday' },
-            '16:40', '17:35', '18:30', '19:30', '20:30',
-            { time: '21:30', tag: 'CS-5', days: 'daily' },
+          "id": "wai-kei-beef-offal",
+          "name": "Wai Kei Curry Beef Offal",
+          "cn": "威記牛什小食 (永樂大戲院旁)",
+          "emoji": "🍲",
+          "category": "street-food",
+          "isNew": true,
+          "zone": "M1",
+          "zoneLabel": "Peninsula • M1/M2",
+          "rating": "4.6",
+          "coords": [
+            22.20248,
+            113.54281
           ],
-          stops: [
-            { code: 'C1', name: 'One Oasis (Lower-Right Bus Bay)', cn: '金峰南岸 (紫荊街右下角巴士站發車)', coords: [22.12702, 113.55710] },
-            { code: 'C2', name: 'Grand Oasis (Lot 8)', cn: '金峰名鑄 (地段八・榕樹街)', coords: [22.12922, 113.55585] },
-            { code: 'C3', name: 'Lotus LRT Station', cn: '蓮花輕軌站 (ST18)', coords: [22.13948, 113.55983] },
-            { code: 'C4', name: 'Parisian Macau', cn: '連貫公路/巴黎人', coords: [22.14473, 113.56345] },
-            { code: 'C5', name: 'The Venetian Macau', cn: '連貫公路/威尼斯人', coords: [22.14890, 113.56340] },
-            { code: 'C6', name: 'Pai Kok / Galaxy', cn: '排角/銀河', coords: [22.15087, 113.55455] },
-            { code: 'C7', name: 'Garden of Flower City', cn: '花城公園 (T339)', coords: [22.15613, 113.55713] },
-            { code: 'C8', name: 'Supreme Flower City', cn: '至尊花城 (成都街/基馬拉斯大馬路)', coords: [22.15685, 113.55455] },
-            { code: 'C9', name: 'Galaxy-1', cn: '蓮花海濱大馬路/銀河-1 (T420)', coords: [22.14932, 113.55163] },
-            { code: 'C10', name: 'Veranda', cn: '南岸都匯 (10:00後)', coords: [22.12935, 113.55720], note: 'Departures after 10:00' },
-            { code: 'C11', name: 'One Oasis (Lower-Right Return)', cn: '金峰南岸 (紫荊街右下角回程)', coords: [22.12708, 113.55718] },
-            { code: 'C12', name: 'Sky Oasis (Lot 7)', cn: '金峰名匯 (地段七)', coords: [22.12845, 113.55635] },
+          "shuttleTip": "Take M1/M2 to New Yaohan (M4), then walk ~15 mins north past Senado Square to Cinema Alegria (永樂戲院), or a quick 5-min taxi for late-night supper.",
+          "busRoute": "M1",
+          "address": "G/F, Edif. Kin Heng, 99A Estrada do Repouso (澳門新橋鏡湖馬路99A號建興大廈地下・近永樂戲院), Macau Peninsula",
+          "hours": "Daily 16:40 – 04:30 (Takeaway & Late-Night Supper)",
+          "dishes": [
+            "濃香咖喱牛什 / 牛雜 (Thick Curry-Braised Beef Offal)",
+            "清甜入味白蘿蔔 (Broth-Simmered White Radish)",
+            "索汁炸豆皮・牛肚牛腸烏冬 (Beancurd Skin & Tripe Udon)"
           ],
+          "description": "Legendary local late-night takeaway stall steps from Cinema Alegria (永樂戲院). Locals queue around the corner for their rich, velvety curry-braised beef offal (牛肚、牛腸、牛肺), ultra-sweet white radish (白蘿蔔), and sauce-soaked beancurd skin (炸豆皮).",
+          "image": "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=900&q=80",
+          "videoId": "H-RfqSQomYQ",
+          "videoTitle": "【澳門美食探店】威記牛雜小食丨永樂70年牛雜老字號丨可能係全澳門最好食牛雜"
         },
         {
-          id: 'M1',
-          shortLabel: 'M1/M2 Macau',
-          name: 'M1/M2 Macau Route',
-          localName: 'M1/M2 澳門線',
-          color: '#BE185D',
-          effectiveDate: '2026/09/01',
-          notes: 'Crosses Sai Van Bridge to Wynn Macau & New Yaohan (drop-off at S. Agostinho on 18:10–20:30). MS-1~MS-7 are weekday (Mon–Fri) single-transit morning buses.',
-          encodedPath: "{u`fCwcbtTBDNVFLHV?FBN@T?PCNCDGJGFGBKDM@K?OAMCIAKEMGQKOMOMOUOUKUACEMEGECICC?C?E?G@GFQNQNOJQJMJE@EBGDIDMDWH]HE@C@C@CFCF?DJt@Lt@j@xDTzA@HV~A^hCr@rELx@?JAF?BABCDCDC@C@IB{A?IAEAGEIGUSEEECGAKEKCMCEAEAWGSCQ?G?}MEQAGACAE?MIEEEICEGOEGECMASE_@H]D[@o@@}ADsD@m@@wDAaCAoFIaBAi@?o@B_@DWFODQBYBQ@u@?o@A]E_@Eg@M_@E]CK?aD?YBK@WFMDWFC@UFUD_@?q@?OAgAAIAOAWGcBa@OAQAW?a@A_AC{@AsA?aA@q@?u@Be@By@D[BO@s@LE@I@uAZiA\\u@b@]Ju@b@e@Z[PYNULWJ}@X_ATaAL_AFc@@K?C?[@i@AUAC?UA_@?M?G@E?Q@A@CBC@C@EPCJELAPAN@H?D@D@FD^BLBLBRNv@@LBT@T@fAD|L?j@?JAHCLEREJELaE~FaGdJg@z@c@h@a@\\e@\\]RkA^mBd@y@PyBd@kEdAcG~@wBRe@F_ADy@Dq@?aCPuALcDb@_Er@kDr@]De@BUDYHcAZiA^cBl@u}@t^s@XgGfD_Ap@aA|@KFKFKFKDMBMBM@M@M?MAMAKCMEKEMGIGKIIIIIGKGMEKEMCOCMAO?M?O?MBO@MDMDMDMHMDIPUFKFKFMBMDMBM@O@M?OAoACu@@kBE]Kg@Mm@Wy@e@mAc@aAuCqGeB_EUq@Yy@Qs@WcAS}@Q_A]eCMiAw@yGgA{JEe@Ic@Kc@Y_AWi@Q]CCS[qAcBKMQUKIg@k@{@aAc@g@QUKOW[QWKOQYYHcBj@UHo@TkA^EBQFSFH\\X~@f@lBVz@?@j@tBNh@@BABADABCBC@CBC?E@C?CAEACAESy@uCAEQ_@GOGSCGa@yAKa@IYEOAGi@PYJ_@Lu@VuBr@aCx@C@A@CB?@AB?B?B?B@BRx@JZAr@dBpGX`Ab@~AHZ@BBDBDBBBBBBBBDB@@H?H@H@H@HBFDHDB@BBFFDDDHDFDH@F@@BH@H?B@F?H?J?HAHAJAHCHEHCFEHEFGDA@EDGDGBIDIBG@I@I@I?IAI?]?UA[@KBMBUHOFEDEB_@^IHOPi@d@CBKJIJIFk@p@_A`AOPIJ}@`Ai@j@e@f@?@A@A@?BA@?@AB?@?B?@?@?B@@?B@@?@@B@@@@TVb@d@TV@B@B@B@B@B?B@B?BLZJNNNLHRLf@`@`@X`@VRLHF`@TTLLFJRBN@NAJADERCFcAhBc@j@s@~@CB@@Z^BBx@zAd@|@??@@Z^x@bADDfA~@b@^LTJRZr@T`A@FF^Jt@t@jD?BBDHHpAtABBFF@@\\n@DNDR@n@SXSXA@INHF\\RRTRTNVLVLVLVNTPRPRRPTN^Tj@ZXNJBZJXHr@Vz@Vh@JTBNBRBVBZ@\\?f@AL?XC^EZEVGZIXIPGb@O^OVOPKTKPMRO^UTSFEFILQJQHO`@m@LQLQLQLWJSLa@R{@Ja@LYLWLQJMTWTONMRIj@UfOgGdSgIrh@cTlAg@dBm@jA_@bA[h@YTQTQZMp@UnAWvAYhASrASfAMx@KZEl@KJAHCFMLMHIHEJEJALAJ?J@LBHDHDh@PP@vDOhE_@lC_@tHkBl@QXQLKLMPW^a@PMTKFATG^CR?f@Ih@Md@U\\W`@_@Z_@X_@dDgFRYbEcGFYDU@W?YIeMAe@A]CUCWG]e@sCCQ?CAQ?]AO?W?CAAAI?I?MDKDIDCBCBABABAD?FAF?H@HDFDDDDH@H@@TBRDP@b@@|@@@?jAGv@Iv@K|A[XMJE^StAu@b@UFEZQ\\Od@Sd@OzAa@f@OjAQ^ERAb@Av@CVA^AfA?dD@j@?jE@z@Eh@@H?N?TBfA?l@@fBBhE@J?PCTETGFC`@OPGNEx@C~@BX@J@PBNJlAXRDP@zBB|EEjI@j@?bEBT?TAf@G^G\\Kl@WJGp@g@l@k@^i@R[`@iANq@Hk@@a@`@eX?eABS?CAM@MDMFIHIFCLCL?LBJHDBf@LjDrAVJ\\HNXENAH@H@FHh@N`APrADPVIf@IMBYDWHd@~CBBB@D@D?HA@?l@QBANGLIJGTM\\WJKLOFEHCDALAF?DCFG@I@MDKDMHIHGFCJCN?L?L@NDHBHDRPTTDDBALKDGFG?GAMICI?CBAB@BPTEFQLPRNVFLHV?FBN@T?PCNCDGJGFGBKDM@K?OAMCIAKEMGQKOMOMOUOUKUACEMEGECICC?C?E?G@GFQNQNOJQJMJ`@|A",
-          departures: [
-            { time: '07:15', tag: 'MS-1', days: 'weekday' },
-            { time: '07:20', tag: 'MS-2', days: 'weekday' },
-            { time: '07:45', tag: 'MS-3', days: 'weekday' },
-            '08:00',
-            { time: '08:15', tag: 'MS-4', days: 'weekday' },
-            { time: '08:25', tag: 'MS-5', days: 'weekday' },
-            '08:30',
-            { time: '08:35', tag: 'MS-7', days: 'weekday' },
-            '09:00', '09:30', '10:15', '11:00', '12:00', '12:30',
-            '13:30', '14:15', '14:45', '15:30', '16:00', '16:45',
-            '17:40', '18:00',
-            { time: '18:10', tag: 'MS-8', days: 'daily' },
-            '18:45', '19:30', '20:30',
+          "id": "hampton-court-londoner",
+          "name": "Hampton Court Buffet (Londoner Grand)",
+          "cn": "漢普閣自助餐 (澳門倫敦人名匯2樓)",
+          "emoji": "🦞",
+          "category": "buffet",
+          "isNew": true,
+          "zone": "C1",
+          "zoneLabel": "Cotai Buffet • C1",
+          "rating": "4.9",
+          "coords": [
+            22.14494,
+            113.5654
           ],
-          stops: [
-            { code: 'M1', name: 'One Oasis (Lower-Right Bus Bay)', cn: '金峰南岸 (紫荊街右下角巴士站發車)', coords: [22.12716, 113.55726] },
-            { code: 'M2', name: 'Grand Oasis (Lot 8)', cn: '金峰名鑄 (地段八・榕樹街)', coords: [22.12922, 113.55585] },
-            { code: 'M3', name: 'Wynn Macau', cn: '永利澳門 (仙德麗街)', coords: [22.18790, 113.54680] },
-            { code: 'M4', name: 'New Yaohan / S. Agostinho', cn: '新八佰伴 / 巴掌圍 (只落客)', coords: [22.19100, 113.54040], note: 'S. Agostinho Drop-off (22.1906, 113.5388)' },
-            { code: 'M5', name: 'Veranda', cn: '南岸都匯 (10:00後)', coords: [22.12935, 113.55720], note: 'Departures after 10:00' },
-            { code: 'M6', name: 'One Oasis (Lower-Right Return)', cn: '金峰南岸 (紫荊街右下角回程)', coords: [22.12724, 113.55733] },
-            { code: 'M7', name: 'Sky Oasis (Lot 7)', cn: '金峰名匯 (地段七)', coords: [22.12845, 113.55635] },
+          "shuttleTip": "Take C1 to Parisian (C4) or Venetian (C5), then walk 4 mins via the air-conditioned skybridge into Londoner Grand Level 2.",
+          "busRoute": "C1",
+          "address": "Level 2, Londoner Grand, The Londoner Macao (澳門倫敦人名匯2樓), Cotai",
+          "hours": "Daily Brunch/Tea & Dinner 17:30 – 22:30 (Fri–Sun to 23:00)",
+          "dishes": [
+            "蒜蓉粉絲蒸波士頓龍蝦 (Steamed Boston Lobster)",
+            "燕窩魚子醬・佛跳牆 (Bird's Nest, Caviar & Buddha Jumps Over the Wall)",
+            "香煎鵝肝・黑椒炒蟹・老虎斑 (Foie Gras, Pepper Crab & Tiger Grouper)"
           ],
+          "description": "Macau's ultra-luxe \"buffet ceiling\" inside Londoner Grand! Guide highlights: Brunch ~¥520/2 (燕窩+魚子醬), Afternoon Tea + Cocktail ~¥300/2, Dinner ~¥750/pax featuring made-to-order Boston lobster, hairy crab, tiger grouper, foie gras & Buddha Jumps Over the Wall.",
+          "image": "https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=900&q=80",
+          "videoId": "haq-8ggf_pU",
+          "videoTitle": "人均$1000倫敦人漢普閣：即叫即煮海鮮、佛跳牆、魚子醬、龍蝦、乳豬！"
         },
+        {
+          "id": "le-buffet-parisian",
+          "name": "Le Buffet (The Parisian Macao)",
+          "cn": "巴黎人自助餐 (澳門巴黎人1樓)",
+          "emoji": "🍾",
+          "category": "buffet",
+          "isNew": true,
+          "zone": "C1",
+          "zoneLabel": "Cotai Buffet • C1",
+          "rating": "4.5",
+          "coords": [
+            22.14365,
+            113.56168
+          ],
+          "shuttleTip": "Direct stop on C1! Hop right off at Parisian Macau (C4) and head to Level 1, Shop 3100.",
+          "busRoute": "C1",
+          "address": "Shop 3100, Level 1, The Parisian Macao (澳門巴黎人1樓3100號), Cotai",
+          "hours": "Daily Breakfast/Brunch 07:00 – 13:00, Dinner 18:00 – 22:00",
+          "dishes": [
+            "芝士焗波士頓龍蝦任食 (Unlimited Baked Cheese Lobster)",
+            "法式香煎鵝肝・雪蟹腳 (Pan-Seared French Foie Gras & Snow Crab)",
+            "法式旋轉木馬甜品吧 (French Patisserie & Dessert Carousel)"
+          ],
+          "description": "Theatrical French palace-style buffet with live cooking stations right at the Parisian stop. Guide highlights: Brunch ~¥450/2 (龍蝦不限量) and Dinner ~¥550/pax with unlimited Boston lobster, fresh seafood tower, and French pastries.",
+          "image": "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=80",
+          "videoId": "Ts9T_VlTlRw",
+          "videoTitle": "澳門巴黎人自助餐晚餐實測2026｜Le Buffet Review"
+        },
+        {
+          "id": "spotlight-studio-city",
+          "name": "Spotlight Buffet (Studio City)",
+          "cn": "星滙餐廳自助餐 (新濠影滙明星滙2樓)",
+          "emoji": "🦀",
+          "category": "buffet",
+          "isNew": true,
+          "zone": "C1",
+          "zoneLabel": "Cotai Buffet • C1",
+          "rating": "4.4",
+          "coords": [
+            22.14101,
+            113.56226
+          ],
+          "shuttleTip": "Closest luxury buffet to One Oasis (just 3 km)! Take C1 to Lotus LRT Station (C3) and walk straight into Studio City Celebrity Tower Level 2.",
+          "busRoute": "C1",
+          "address": "Shop 2113, Level 2, Celebrity Tower, Studio City Macau (新濠影滙明星滙2樓2113號), Cotai",
+          "hours": "Daily 07:00–10:30, 12:00–15:00, 18:00–22:00",
+          "dishes": [
+            "即開生蠔・清蒸波士頓龍蝦 (Fresh Oysters & Steamed Lobster)",
+            "即切黃鰭吞拿魚刺身・雪蟹腳 (Live-Carved Tuna Sashimi & Snow Crab)",
+            "巴西窯烤牛扒・大連鮮鮑魚 (Churrasco Steak & Fresh Abalone)"
+          ],
+          "description": "Best-value seafood & lobster buffet on the Cotai Strip! Guide highlights: Breakfast ~¥268/2 and Dinner ~¥350/pax with unlimited Boston lobster, live-carved yellowfin tuna, churrasco BBQ grill, and fresh oysters.",
+          "image": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80",
+          "videoId": "2x7RcHAZ2JQ",
+          "videoTitle": "澳門4小時任食蒸龍蝦 鮑魚 即開生蠔｜新濠影滙酒店星匯餐廳自助晚餐"
+        },
+        {
+          "id": "grand-buffet-glp",
+          "name": "The Grand Buffet (Grand Lisboa Palace)",
+          "cn": "上葡京・自助山 (澳門上葡京西翼3樓)",
+          "emoji": "🦪",
+          "category": "buffet",
+          "isNew": true,
+          "zone": "C1",
+          "zoneLabel": "Cotai East Buffet • C1",
+          "rating": "4.4",
+          "coords": [
+            22.1442,
+            113.57342
+          ],
+          "shuttleTip": "Take C1 to Lotus LRT (C3) or Venetian (C5), then transfer via a 5-min taxi or free Cotai resort shuttle east to Grand Lisboa Palace.",
+          "busRoute": "C1",
+          "address": "Shop 308, Level 3, West Wing, Grand Lisboa Palace (澳門上葡京西翼3樓308號), Cotai",
+          "hours": "Daily 07:00–10:30, 12:00–15:00, 18:00–22:00 (Sat–Sun from 17:30)",
+          "dishes": [
+            "即點即煮生猛龍蝦・鮮活海鮮 (Made-to-Order Live Lobster & Seafood)",
+            "即開生蠔・脆皮燒乳豬 (Fresh Oysters & Crispy Roast Suckling Pig)",
+            "環球18國美饌・東南亞熱炒 (18-Cuisine Stations & Southeast Asian Wok)"
+          ],
+          "description": "Macau's largest buffet hall featuring over 18 live cooking stations and an outdoor BBQ terrace. Guide highlight: Dinner ~¥620/pax (龍蝦+生蠔，菜品最多) with live-cooked seafood, roast suckling pig, Peking duck, and Asian street specialties.",
+          "image": "https://images.unsplash.com/photo-1544148103-0773bf10d330?auto=format&fit=crop&w=900&q=80",
+          "videoId": "87aH7Hehhyk",
+          "videoTitle": "【澳門吃到飽】開箱澳門最大自助餐「自助山」！活龍蝦、燒乳豬無限任食"
+        },
+        {
+          "id": "panpan-bakery",
+          "name": "PANPAN Dessert & Coffee",
+          "cn": "PANPAN甜品咖啡店",
+          "emoji": "🥐",
+          "category": "bakery",
+          "isNew": true,
+          "zone": "M1",
+          "zoneLabel": "Peninsula • M1/M2",
+          "rating": "4.7",
+          "coords": [
+            22.19597,
+            113.53985
+          ],
+          "shuttleTip": "Take M1/M2 to New Yaohan (M4), then walk ~10 mins past Senado Square to the bright-yellow shop near Ruins of St. Paul's.",
+          "busRoute": "M1",
+          "address": "G/F, Edif. Fong Chon, 77-A Rua das Estalagens (草堆街77-A號方峻大廈地舖), Macau Peninsula",
+          "hours": "Daily 10:00 – 19:00",
+          "dishes": [
+            "Black Sesame Basque Tart",
+            "Caramel Lava Egg Tart",
+            "Lime Tonic Coffee"
+          ],
+          "description": "Cult-favorite yellow-fronted specialty tart & coffee shop 3 minutes from the Ruins of St. Paul's. Famous for its deeply roasted Black Sesame Basque tart and molten caramel custard tarts.",
+          "image": "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80",
+          "videoId": "46uJP2_lMF4",
+          "videoTitle": "【澳門美食】澳門13家必吃美食大集合！蛋塔、雞蛋仔、牛雜一次吃爆"
+        },
+        {
+          "id": "being-canteen",
+          "name": "Being Canteen",
+          "cn": "Being Canteen 氹仔早午餐",
+          "emoji": "🥗",
+          "category": "brunch",
+          "isNew": true,
+          "zone": "T1",
+          "zoneLabel": "Taipa • T1 / C1",
+          "rating": "4.3",
+          "coords": [
+            22.16197,
+            113.55575
+          ],
+          "shuttleTip": "Take T1 to T5 Central da Taipa Park (氹仔中央公園), then walk ~5 mins north along Av. Dr. Sun Yat Sen to Chun Hung Garden.",
+          "busRoute": "T1",
+          "address": "660 Av. Dr. Sun Yat Sen, Chun Hung Garden (孫逸仙博士大馬路660號泉鴻花園), Taipa",
+          "hours": "Daily 08:00 – 21:00",
+          "dishes": [
+            "Melbourne Orange Iced Latte",
+            "Grilled Steak Rice Bowl",
+            "Seafood Tomato Risotto"
+          ],
+          "description": "Bright, high-value Taipa brunch café loved by locals for generous warm grain bowls, roasted veggies, and its signature layered Melbourne Orange Iced Latte.",
+          "image": "https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=900&q=80",
+          "videoId": "BzP8p9jdpBc",
+          "videoTitle": "Tried Macau’s BEST Street Food! 🇲🇴 TAIPA Village Food Walking Tour 4K"
+        },
+        {
+          "id": "flat-iron-steak",
+          "name": "Flat Iron Steak & TLF",
+          "cn": "Flat Iron Steak 澳門新濠影滙",
+          "emoji": "🥩",
+          "category": "dining",
+          "isNew": true,
+          "zone": "C1",
+          "zoneLabel": "Cotai • C1",
+          "rating": "4.8",
+          "coords": [
+            22.14142,
+            113.56126
+          ],
+          "shuttleTip": "Super close to One Oasis (just 3 km)! Take C1 to Lotus LRT Station (C3) and walk straight into Studio City Level 1.",
+          "busRoute": "C1",
+          "address": "Shop 1078 & 1079, Level 1, Studio City Macau, Cotai",
+          "hours": "Sun–Thu 12:00 – 22:00, Fri–Sat 12:00 – 23:00",
+          "dishes": [
+            "230g US Flat Iron Steak",
+            "Wagyu Beef Lasagna",
+            "Truffle Fries"
+          ],
+          "description": "Sleek steakhouse & lasagna bar inside Studio City serving sizzling prime flat iron steaks, crispy beef-tallow fries, and rich layered lasagnas at great Cotai value.",
+          "image": "https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=900&q=80",
+          "videoId": "DgsxZdMK76Q",
+          "videoTitle": "【澳門🇲🇴】在地人帶路澳門5大必吃隱藏美食｜Macao Food Tour"
+        },
+        {
+          "id": "tip-kei-curry",
+          "name": "Tip Kei Curry (Nicholas Tse Spot)",
+          "cn": "疊記咖喱 (謝霆鋒探店)",
+          "emoji": "🍛",
+          "category": "street-food",
+          "isNew": true,
+          "zone": "T1",
+          "zoneLabel": "Taipa • T1 / C1",
+          "rating": "4.5",
+          "coords": [
+            22.15398,
+            113.558
+          ],
+          "shuttleTip": "Take C1 to Pai Kok / Galaxy (C6) or T1 to Flower City (T4), then stroll into Taipa Village.",
+          "busRoute": "T1",
+          "address": "G/F, Happy Garden, 19 Travessa Lou Fu, Taipa Village (氹仔官也店：老虎巷19號歡樂花園地下; 花城店：南京街218號威翠花園)",
+          "hours": "Daily 11:30 – 22:00",
+          "dishes": [
+            "Signature Curry Beef Offal (咖喱牛雜)",
+            "Braised Beef Brisket Noodles",
+            "Secret Chili Oil"
+          ],
+          "description": "Legendary 77-year-old Macau curry institution famously visited by Nicholas Tse (謝霆鋒). Known for slow-braised beef tripe, tendon, and fragrant Macanese curry chili sauce.",
+          "image": "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=900&q=80",
+          "videoId": "46uJP2_lMF4",
+          "videoTitle": "【澳門美食】澳門必吃牛雜與街頭小吃攻略"
+        },
+        {
+          "id": "3345-coffee-vinyl",
+          "name": "3345 Coffee & Vinyl",
+          "cn": "叁叁｜肆伍 唱片咖啡店",
+          "emoji": "💿",
+          "category": "cafe",
+          "isNew": true,
+          "zone": "COLOANE",
+          "zoneLabel": "Coloane • Near One Oasis",
+          "rating": "4.8",
+          "coords": [
+            22.11743,
+            113.5515
+          ],
+          "shuttleTip": "Only a 4-minute taxi or 15-minute scenic stroll from One Oasis into historic Coloane Village!",
+          "busRoute": "T1",
+          "address": "11 Rua dos Negociantes (路環客商街11號), Coloane Village",
+          "hours": "Daily 11:00 – 19:00",
+          "dishes": [
+            "Hand-Drip Single Origin",
+            "Dirty Latte",
+            "Vinyl Listening Session (2F)"
+          ],
+          "description": "Macau's first vinyl record coffee shop! Enjoy serene warm-wood specialty coffee on the 1st floor, then head upstairs to a floor-to-ceiling wall of classic & cat-themed vinyl records.",
+          "image": "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=900&q=80",
+          "videoId": "zGxWROr1HZg",
+          "videoTitle": "Macau Street FOOD TOUR & Hidden Gems"
+        },
+        {
+          "id": "lord-stow-coloane",
+          "name": "Lord Stow's Bakery (Original)",
+          "cn": "安德魯餅店 (路環總店)",
+          "emoji": "🥧",
+          "category": "bakery",
+          "zone": "COLOANE",
+          "zoneLabel": "Coloane • Near One Oasis",
+          "rating": "4.6",
+          "coords": [
+            22.1182,
+            113.55133
+          ],
+          "shuttleTip": "Right down the road from One Oasis! Just a 4-min ride or pleasant walk to Coloane Village square.",
+          "busRoute": "T1",
+          "address": "1 Rua do Tassara, Coloane Town Square",
+          "hours": "Daily 07:00 – 21:00",
+          "dishes": [
+            "Original Portuguese Egg Tart",
+            "Apple Strudel",
+            "Iced Coffee"
+          ],
+          "description": "The historic 1989 birthplace of the Macanese Portuguese egg tart. Grab warm caramelized custard tarts fresh from the oven by the quiet Coloane waterfront.",
+          "image": "https://images.unsplash.com/photo-1621303837174-89787a7d4729?auto=format&fit=crop&w=900&q=80",
+          "videoId": "46uJP2_lMF4",
+          "videoTitle": "【澳門美食】安德魯蛋塔與經典葡撻評比"
+        },
+        {
+          "id": "fernandos-hac-sa",
+          "name": "Fernando's Restaurant",
+          "cn": "法蘭度餐廳 (黑沙海灘)",
+          "emoji": "🍗",
+          "category": "dining",
+          "zone": "COLOANE",
+          "zoneLabel": "Coloane • Near One Oasis",
+          "rating": "4.2",
+          "coords": [
+            22.11931,
+            113.56942
+          ],
+          "shuttleTip": "Short 6-minute taxi ride east from One Oasis along Estrada de Hac Sa.",
+          "busRoute": "T1",
+          "address": "9 Praia de Hac Sa, Coloane",
+          "hours": "Daily 12:00 – 21:30",
+          "dishes": [
+            "Roast Suckling Pig",
+            "Clams in Garlic & Olive Oil",
+            "Red Sangria"
+          ],
+          "description": "Macau's most famous rustic beachside Portuguese tavern tucked behind Hac Sa black-sand beach. Expect crispy wood-oven bread, sizzling garlic clams, and cold jugs of sangria.",
+          "image": "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=80",
+          "videoId": "fxDrHwLkLNk",
+          "videoTitle": "[Macao] Tasty Macau | Portuguese Food & Unique Cuisine"
+        },
+        {
+          "id": "broadway-food-street",
+          "name": "Broadway Food Street",
+          "cn": "百老匯美食街",
+          "emoji": "🍢",
+          "category": "street-food",
+          "zone": "T1",
+          "zoneLabel": "Cotai/Taipa • T1",
+          "rating": "4.3",
+          "coords": [
+            22.14656,
+            113.55157
+          ],
+          "shuttleTip": "Direct stop on T1! Hop off right at Broadway Macau (T3).",
+          "busRoute": "T1",
+          "address": "Broadway Macau, Av. Marginal Flor de Lotus, Cotai",
+          "hours": "Daily 11:00 – 23:00",
+          "dishes": [
+            "Claypot Rice",
+            "Cheung Chau Mango Mochi",
+            "Portuguese Grilled Skewers"
+          ],
+          "description": "Open-air hawker-style promenade with over 40 famous Macanese and Asian street food stalls, Michelin-listed local eateries, and live evening performances.",
+          "image": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=80",
+          "videoId": "BzP8p9jdpBc",
+          "videoTitle": "Tried Macau’s BEST Street Food! 🇲🇴 TAIPA Village Food Walking Tour 4K"
+        },
+        {
+          "id": "lord-stow-venetian",
+          "name": "Lord Stow's Bakery (Venetian)",
+          "cn": "安德魯餅店 (威尼斯人店)",
+          "emoji": "🍮",
+          "category": "bakery",
+          "zone": "C1",
+          "zoneLabel": "Cotai • C1",
+          "rating": "4.4",
+          "coords": [
+            22.14846,
+            113.56172
+          ],
+          "shuttleTip": "Take C1 straight to The Venetian Macau (C5), then head up to the Grand Canal Shoppes.",
+          "busRoute": "C1",
+          "address": "Shop 870, Grand Canal Shoppes, The Venetian Macao",
+          "hours": "Daily 10:00 – 22:30",
+          "dishes": [
+            "Fresh Portuguese Egg Tarts",
+            "Earl Grey Tea",
+            "Sausage Roll"
+          ],
+          "description": "Skip the trek when it's raining—enjoy Lord Stow's iconic flaky, blistered egg tarts right alongside the indoor Venetian canals.",
+          "image": "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=900&q=80",
+          "videoId": "46uJP2_lMF4",
+          "videoTitle": "【澳門美食】澳門13家必吃美食大集合"
+        },
+        {
+          "id": "tai-lei-loi-kei",
+          "name": "Tai Lei Loi Kei",
+          "cn": "大利來記豬扒包",
+          "emoji": "🥪",
+          "category": "street-food",
+          "zone": "T1",
+          "zoneLabel": "Taipa • T1 / C1",
+          "rating": "4.1",
+          "coords": [
+            22.15246,
+            113.55592
+          ],
+          "shuttleTip": "Take C1 to Pai Kok / Galaxy (C6) or T1 to Flower City (T4), then walk 5 mins to Rua do Cunha.",
+          "busRoute": "T1",
+          "address": "35 Rua Correia da Silva, Taipa Village",
+          "hours": "Daily 08:00 – 18:00",
+          "dishes": [
+            "Bone-in Pork Chop Bun",
+            "Curry Fish Balls",
+            "Silk-Stocking Milk Tea"
+          ],
+          "description": "Macau's quintessential pork chop bun spot in Old Taipa Village—marinated crispy fried pork chop tucked inside a crusty Portuguese papo-seco bun.",
+          "image": "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=900&q=80",
+          "videoId": "BzP8p9jdpBc",
+          "videoTitle": "Tried Macau’s BEST Street Food! 🇲🇴 TAIPA Village Food Walking Tour 4K"
+        },
+        {
+          "id": "sei-kee-cafe",
+          "name": "Sei Kee Café (Taipa)",
+          "cn": "世記咖啡 (氹仔外賣店)",
+          "emoji": "☕",
+          "category": "cafe",
+          "zone": "T1",
+          "zoneLabel": "Taipa • T1 / C1",
+          "rating": "4.3",
+          "coords": [
+            22.15465,
+            113.55631
+          ],
+          "shuttleTip": "Take C1 to Pai Kok (C6) or T1 to Flower City (T4) — 4-minute stroll to Largo dos Bombeiros.",
+          "busRoute": "T1",
+          "address": "1 Largo dos Bombeiros, Taipa Village",
+          "hours": "Daily 10:30 – 18:30",
+          "dishes": [
+            "Claypot Charcoal Coffee",
+            "Thick Scrambled Egg & Pork Chop Bun",
+            "Peanut Butter Toast"
+          ],
+          "description": "Famous for brewing coffee in traditional claypots over charcoal for a silky, bold roast. Pair it with their fluffy thick-egg toast.",
+          "image": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80",
+          "videoId": "40-06hZKaDw",
+          "videoTitle": "Macau Hidden Chinese Street Food Breakfast Market"
+        },
+        {
+          "id": "antonio-taipa",
+          "name": "António Macau",
+          "cn": "安東尼奧餐廳",
+          "emoji": "🍷",
+          "category": "dining",
+          "zone": "T1",
+          "zoneLabel": "Taipa • T1 / C1",
+          "rating": "4.2",
+          "coords": [
+            22.15311,
+            113.55669
+          ],
+          "shuttleTip": "Hop off C1 at Pai Kok (C6) or T1 at Flower City (T4) and walk into cobbled Taipa Village.",
+          "busRoute": "T1",
+          "address": "18-A – 18-B Rua dos Clérigos (氹仔舊城區木鐸街18-A – 18-B), Taipa Village",
+          "hours": "Daily 11:00 – 22:00",
+          "dishes": [
+            "Bacalhau à Brás",
+            "Flambéed Chouriço",
+            "Portuguese Seafood Rice"
+          ],
+          "description": "Michelin-recommended fine Portuguese restaurant with blue-and-white azulejo tiles, tableside flambéed chorizo, and warm hospitality.",
+          "image": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80",
+          "videoId": "_UcL4fBfB2o",
+          "videoTitle": "Taipa Village Portuguese & Macanese Food Tour | Macau"
+        },
+        {
+          "id": "margarets-cafe",
+          "name": "Margaret's Café e Nata",
+          "cn": "瑪嘉烈蛋撻店",
+          "emoji": "🧁",
+          "category": "bakery",
+          "zone": "M1",
+          "zoneLabel": "Peninsula • M1/M2",
+          "rating": "4.2",
+          "coords": [
+            22.19182,
+            113.54187
+          ],
+          "shuttleTip": "Take M1/M2 to New Yaohan (M4) — only a 2-minute walk across the street!",
+          "busRoute": "M1",
+          "address": "Shop 17B, G/F, Edif. Kam Loi, 66 Pátio do Comandante Mata e Oliveira (馬統領圍66號金來大廈地下17B), Macau Peninsula",
+          "hours": "Mon–Tue, Thu–Sun 08:30 – 16:30 (Closed Wed)",
+          "dishes": [
+            "Crispy Portuguese Egg Tart",
+            "Iced Lemon Tea",
+            "Yogurt"
+          ],
+          "description": "Tucked in an alley steps from New Yaohan, Margaret's serves ultra-crispy puff pastry egg tarts with rich, creamy caramelized custard.",
+          "image": "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80",
+          "videoId": "46uJP2_lMF4",
+          "videoTitle": "【澳門美食】澳門13家必吃美食大集合！"
+        },
+        {
+          "id": "wong-chi-kei",
+          "name": "Wong Chi Kei",
+          "cn": "黃枝記粥麵 (議事亭前地)",
+          "emoji": "🍜",
+          "category": "dining",
+          "zone": "M1",
+          "zoneLabel": "Peninsula • M1/M2",
+          "rating": "4.1",
+          "coords": [
+            22.19414,
+            113.54019
+          ],
+          "shuttleTip": "Take M1/M2 to New Yaohan (M4), then walk 6 minutes north to Senado Square.",
+          "busRoute": "M1",
+          "address": "17 Largo do Senado, Macau Peninsula",
+          "hours": "Daily 08:30 – 23:00",
+          "dishes": [
+            "Bamboo-Pole Shrimp Roe Noodles",
+            "Wonton Noodle Soup",
+            "Water Crab Congee"
+          ],
+          "description": "Iconic 1946 Cantonese noodle house overlooking Senado Square, prized for springy handmade bamboo-pole egg noodles dusted with savory shrimp roe.",
+          "image": "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=80",
+          "videoId": "DgsxZdMK76Q",
+          "videoTitle": "【澳門🇲🇴】在地人帶路澳門5大必吃隱藏美食｜超狂水蟹粥"
+        },
+        {
+          "id": "wing-lei-wynn",
+          "name": "Wing Lei (Wynn Macau)",
+          "cn": "永利軒 (米芝蓮二星)",
+          "emoji": "🥟",
+          "category": "fine-dining",
+          "zone": "M1",
+          "zoneLabel": "Peninsula • M1/M2",
+          "rating": "4.5",
+          "coords": [
+            22.18691,
+            113.54631
+          ],
+          "shuttleTip": "Direct stop on M1/M2! Step right off the shuttle at Wynn Macau (M3).",
+          "busRoute": "M1",
+          "address": "G/F, Wynn Macau, Rua Cidade de Sintra",
+          "hours": "Mon–Sat 11:30–15:00, 18:00–23:00; Sun 10:30–15:30",
+          "dishes": [
+            "Crispy Barbecue Pork (叉燒)",
+            "Crystal Shrimp Dumplings",
+            "Snow-Capped Char Siu Bao"
+          ],
+          "description": "Two-Michelin-starred Cantonese dining hall famous for its shimmering crystal dragon sculpture and exquisite handcrafted dim sum.",
+          "image": "https://images.unsplash.com/photo-1496116218417-1a781b1c416c?auto=format&fit=crop&w=900&q=80",
+          "videoId": "A6gn1nc3h2E",
+          "videoTitle": "Fine Dining & Best Restaurants in Macau"
+        }
       ],
-
-      spots: [
+      "videos": [
         {
-          id: 'mou-sam-taipa',
-          name: 'Mou Sam Noodle House (Taipa)',
-          cn: '武三廣潮福粉麵食館 (氹仔南新花園)',
-          emoji: '🦪',
-          category: 'noodles',
-          isNew: true,
-          zone: 'T1',
-          zoneLabel: 'Taipa • T1 / C1',
-          rating: '4.6',
-          coords: [22.15801, 113.54961],
-          shuttleTip: 'Take T1 to Central da Taipa Park (T5) or Supreme Flower City (T6), then walk ~5–6 mins west along Av. de Kwong Tung to Nam San Garden Block 6 (#132).',
-          busRoute: 'T1',
-          address: 'Shop L, G/F, Block 6, Nam San Garden, 132 Av. de Kwong Tung (澳門氹仔廣東大馬路116A–142F號南新花園第六座地下L座・132號門牌), Taipa',
-          hours: 'Tue–Sun 10:00 – 20:00 (Closed Mon)',
-          dishes: ['肉碎蠔仔米粉 (Oyster & Minced Pork Rice Vermicelli)', '雙丸貴刁 / 豬雜米 (Twin Meatball Kway Teow / Pork Offal)', '秘製酸辣辣椒圈・牛腩腸粉 (Pickled Chili Rings & Brisket Cheong Fun)'],
-          description: 'Beloved Taipa local hideaway packed with Macau residents at mealtimes! Famous for sweet pork-bone broth loaded with plump oysters, bouncy handmade meatballs, pork offal, and their addictive house-pickled sour-spicy chili rings (酸辣辣椒圈).',
-          image: 'https://images.unsplash.com/photo-1555126634-323283e090fa?auto=format&fit=crop&w=900&q=80',
-          videoId: '57SLZGkymL0',
-          videoTitle: '【澳門篇】廣潮福粉麵食館｜大大碗肥蠔豬骨湯粉麵！',
+          "videoId": "haq-8ggf_pU",
+          "title": "人均$1000倫敦人漢普閣：即叫即煮海鮮、佛跳牆、魚子醬、龍蝦、乳豬！",
+          "channel": "Alfred Chan",
+          "spotId": "hampton-court-londoner",
+          "tag": "Cotai Luxury Buffet • C1"
         },
         {
-          id: 'wai-kei-beef-offal',
-          name: 'Wai Kei Curry Beef Offal',
-          cn: '威記牛什小食 (永樂大戲院旁)',
-          emoji: '🍲',
-          category: 'street-food',
-          isNew: true,
-          zone: 'M1',
-          zoneLabel: 'Peninsula • M1/M2',
-          rating: '4.6',
-          coords: [22.20248, 113.54281],
-          shuttleTip: 'Take M1/M2 to New Yaohan (M4), then walk ~15 mins north past Senado Square to Cinema Alegria (永樂戲院), or a quick 5-min taxi for late-night supper.',
-          busRoute: 'M1',
-          address: 'G/F, Edif. Kin Heng, 99A Estrada do Repouso (澳門新橋鏡湖馬路99A號建興大廈地下・近永樂戲院), Macau Peninsula',
-          hours: 'Daily 16:40 – 04:30 (Takeaway & Late-Night Supper)',
-          dishes: ['濃香咖喱牛什 / 牛雜 (Thick Curry-Braised Beef Offal)', '清甜入味白蘿蔔 (Broth-Simmered White Radish)', '索汁炸豆皮・牛肚牛腸烏冬 (Beancurd Skin & Tripe Udon)'],
-          description: 'Legendary local late-night takeaway stall steps from Cinema Alegria (永樂戲院). Locals queue around the corner for their rich, velvety curry-braised beef offal (牛肚、牛腸、牛肺), ultra-sweet white radish (白蘿蔔), and sauce-soaked beancurd skin (炸豆皮).',
-          image: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=900&q=80',
-          videoId: 'H-RfqSQomYQ',
-          videoTitle: '【澳門美食探店】威記牛雜小食丨永樂70年牛雜老字號丨可能係全澳門最好食牛雜',
+          "videoId": "H-RfqSQomYQ",
+          "title": "【澳門美食探店】威記牛雜小食丨永樂70年牛雜老字號丨可能係全澳門最好食牛雜",
+          "channel": "澳門3.3 (叄點叄食堂)",
+          "spotId": "wai-kei-beef-offal",
+          "tag": "Cinema Alegria Supper • M1/M2"
         },
         {
-          id: 'hampton-court-londoner',
-          name: 'Hampton Court Buffet (Londoner Grand)',
-          cn: '漢普閣自助餐 (澳門倫敦人名匯2樓)',
-          emoji: '🦞',
-          category: 'buffet',
-          isNew: true,
-          zone: 'C1',
-          zoneLabel: 'Cotai Buffet • C1',
-          rating: '4.9',
-          coords: [22.14490, 113.56550],
-          shuttleTip: 'Take C1 to Parisian (C4) or Venetian (C5), then walk 4 mins via the air-conditioned skybridge into Londoner Grand Level 2.',
-          busRoute: 'C1',
-          address: 'Level 2, Londoner Grand, The Londoner Macao (澳門倫敦人名匯2樓), Cotai',
-          hours: 'Daily Brunch/Tea & Dinner 17:30 – 22:30 (Fri–Sun to 23:00)',
-          dishes: ['蒜蓉粉絲蒸波士頓龍蝦 (Steamed Boston Lobster)', '燕窩魚子醬・佛跳牆 (Bird\'s Nest, Caviar & Buddha Jumps Over the Wall)', '香煎鵝肝・黑椒炒蟹・老虎斑 (Foie Gras, Pepper Crab & Tiger Grouper)'],
-          description: 'Macau\'s ultra-luxe "buffet ceiling" inside Londoner Grand! Guide highlights: Brunch ~¥520/2 (燕窩+魚子醬), Afternoon Tea + Cocktail ~¥300/2, Dinner ~¥750/pax featuring made-to-order Boston lobster, hairy crab, tiger grouper, foie gras & Buddha Jumps Over the Wall.',
-          image: 'https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=900&q=80',
-          videoId: 'haq-8ggf_pU',
-          videoTitle: '人均$1000倫敦人漢普閣：即叫即煮海鮮、佛跳牆、魚子醬、龍蝦、乳豬！',
+          "videoId": "57SLZGkymL0",
+          "title": "【澳門篇】廣潮福粉麵食館｜30蚊起大大碗肥蠔豬骨湯粉麵！",
+          "channel": "西DorSi",
+          "spotId": "mou-sam-taipa",
+          "tag": "Taipa Local Noodles • T1"
         },
         {
-          id: 'le-buffet-parisian',
-          name: 'Le Buffet (The Parisian Macao)',
-          cn: '巴黎人自助餐 (澳門巴黎人1樓)',
-          emoji: '🍾',
-          category: 'buffet',
-          isNew: true,
-          zone: 'C1',
-          zoneLabel: 'Cotai Buffet • C1',
-          rating: '4.5',
-          coords: [22.14363, 113.56168],
-          shuttleTip: 'Direct stop on C1! Hop right off at Parisian Macau (C4) and head to Level 1, Shop 3100.',
-          busRoute: 'C1',
-          address: 'Shop 3100, Level 1, The Parisian Macao (澳門巴黎人1樓3100號), Cotai',
-          hours: 'Daily Breakfast/Brunch 07:00 – 13:00, Dinner 18:00 – 22:00',
-          dishes: ['芝士焗波士頓龍蝦任食 (Unlimited Baked Cheese Lobster)', '法式香煎鵝肝・雪蟹腳 (Pan-Seared French Foie Gras & Snow Crab)', '法式旋轉木馬甜品吧 (French Patisserie & Dessert Carousel)'],
-          description: 'Theatrical French palace-style buffet with live cooking stations right at the Parisian stop. Guide highlights: Brunch ~¥450/2 (龍蝦不限量) and Dinner ~¥550/pax with unlimited Boston lobster, fresh seafood tower, and French pastries.',
-          image: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=80',
-          videoId: 'Ts9T_VlTlRw',
-          videoTitle: '澳門巴黎人自助餐晚餐實測2026｜Le Buffet Review',
+          "videoId": "BzP8p9jdpBc",
+          "title": "Tried Macau’s BEST Street Food! 🇲🇴 TAIPA Village Food Walking Tour 4K",
+          "channel": "Discovery Walking 4K",
+          "spotId": "tai-lei-loi-kei",
+          "tag": "Taipa Village • T1 / C1"
         },
         {
-          id: 'spotlight-studio-city',
-          name: 'Spotlight Buffet (Studio City)',
-          cn: '星滙餐廳自助餐 (新濠影滙明星滙2樓)',
-          emoji: '🦀',
-          category: 'buffet',
-          isNew: true,
-          zone: 'C1',
-          zoneLabel: 'Cotai Buffet • C1',
-          rating: '4.4',
-          coords: [22.14120, 113.56085],
-          shuttleTip: 'Closest luxury buffet to One Oasis (just 3 km)! Take C1 to Lotus LRT Station (C3) and walk straight into Studio City Celebrity Tower Level 2.',
-          busRoute: 'C1',
-          address: 'Shop 2113, Level 2, Celebrity Tower, Studio City Macau (新濠影滙明星滙2樓2113號), Cotai',
-          hours: 'Daily 07:00–10:30, 12:00–15:00, 18:00–22:00',
-          dishes: ['即開生蠔・清蒸波士頓龍蝦 (Fresh Oysters & Steamed Lobster)', '即切黃鰭吞拿魚刺身・雪蟹腳 (Live-Carved Tuna Sashimi & Snow Crab)', '巴西窯烤牛扒・大連鮮鮑魚 (Churrasco Steak & Fresh Abalone)'],
-          description: 'Best-value seafood & lobster buffet on the Cotai Strip! Guide highlights: Breakfast ~¥268/2 and Dinner ~¥350/pax with unlimited Boston lobster, live-carved yellowfin tuna, churrasco BBQ grill, and fresh oysters.',
-          image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80',
-          videoId: '2x7RcHAZ2JQ',
-          videoTitle: '澳門4小時任食蒸龍蝦 鮑魚 即開生蠔｜新濠影滙酒店星匯餐廳自助晚餐',
+          "videoId": "46uJP2_lMF4",
+          "title": "【澳門美食】澳門13家必吃美食大集合！蛋塔、雞蛋仔、牛雜一次吃爆",
+          "channel": "紫雨趣旅行",
+          "spotId": "panpan-bakery",
+          "tag": "Egg Tarts & Offal • M1/M2"
         },
         {
-          id: 'grand-buffet-glp',
-          name: 'The Grand Buffet (Grand Lisboa Palace)',
-          cn: '上葡京・自助山 (澳門上葡京西翼3樓)',
-          emoji: '🦪',
-          category: 'buffet',
-          isNew: true,
-          zone: 'C1',
-          zoneLabel: 'Cotai East Buffet • C1',
-          rating: '4.4',
-          coords: [22.14418, 113.57403],
-          shuttleTip: 'Take C1 to Lotus LRT (C3) or Venetian (C5), then transfer via a 5-min taxi or free Cotai resort shuttle east to Grand Lisboa Palace.',
-          busRoute: 'C1',
-          address: 'Shop 308, Level 3, West Wing, Grand Lisboa Palace (澳門上葡京西翼3樓308號), Cotai',
-          hours: 'Daily 07:00–10:30, 12:00–15:00, 18:00–22:00 (Sat–Sun from 17:30)',
-          dishes: ['即點即煮生猛龍蝦・鮮活海鮮 (Made-to-Order Live Lobster & Seafood)', '即開生蠔・脆皮燒乳豬 (Fresh Oysters & Crispy Roast Suckling Pig)', '環球18國美饌・東南亞熱炒 (18-Cuisine Stations & Southeast Asian Wok)'],
-          description: 'Macau\'s largest buffet hall featuring over 18 live cooking stations and an outdoor BBQ terrace. Guide highlight: Dinner ~¥620/pax (龍蝦+生蠔，菜品最多) with live-cooked seafood, roast suckling pig, Peking duck, and Asian street specialties.',
-          image: 'https://images.unsplash.com/photo-1544148103-0773bf10d330?auto=format&fit=crop&w=900&q=80',
-          videoId: '87aH7Hehhyk',
-          videoTitle: '【澳門吃到飽】開箱澳門最大自助餐「自助山」！活龍蝦、燒乳豬無限任食',
+          "videoId": "DgsxZdMK76Q",
+          "title": "【澳門🇲🇴】別再只吃蛋撻！在地人帶路澳門5大必吃隱藏美食｜水蟹粥",
+          "channel": "Outdoor玩家老尼 Rodney Man",
+          "spotId": "wong-chi-kei",
+          "tag": "Local Hidden Gems • M1/M2"
         },
         {
-          id: 'panpan-bakery',
-          name: 'PANPAN Dessert & Coffee',
-          cn: 'PANPAN甜品咖啡店',
-          emoji: '🥐',
-          category: 'bakery',
-          isNew: true,
-          zone: 'M1',
-          zoneLabel: 'Peninsula • M1/M2',
-          rating: '4.7',
-          coords: [22.19660, 113.53960],
-          shuttleTip: "Take M1/M2 to New Yaohan (M4), then walk ~10 mins past Senado Square to the bright-yellow shop near Ruins of St. Paul's.",
-          busRoute: 'M1',
-          address: '77-A Rua das Estalagens (草堆街77-A號), Macau Peninsula',
-          hours: 'Daily 10:00 – 19:00',
-          dishes: ['Black Sesame Basque Tart', 'Caramel Lava Egg Tart', 'Lime Tonic Coffee'],
-          description: "Cult-favorite yellow-fronted specialty tart & coffee shop 3 minutes from the Ruins of St. Paul's. Famous for its deeply roasted Black Sesame Basque tart and molten caramel custard tarts.",
-          image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80',
-          videoId: '46uJP2_lMF4',
-          videoTitle: '【澳門美食】澳門13家必吃美食大集合！蛋塔、雞蛋仔、牛雜一次吃爆',
+          "videoId": "_UcL4fBfB2o",
+          "title": "Taipa Village Portuguese & Macanese Food Tour | Macau",
+          "channel": "Cooking & Travel with Thet",
+          "spotId": "antonio-taipa",
+          "tag": "Portuguese Cuisine • T1"
         },
         {
-          id: 'being-canteen',
-          name: 'Being Canteen',
-          cn: 'Being Canteen 氹仔早午餐',
-          emoji: '🥗',
-          category: 'brunch',
-          isNew: true,
-          zone: 'T1',
-          zoneLabel: 'Taipa • T1 / C1',
-          rating: '4.3',
-          coords: [22.15880, 113.55820],
-          shuttleTip: 'Hop off T1 (T4) or C1 (C7) at Garden of Flower City, then walk 3 minutes north to Av. Dr. Sun Yat Sen.',
-          busRoute: 'T1',
-          address: '660 Av. Dr. Sun Yat Sen, Chun Hong Garden (孫逸仙博士大馬路660號), Taipa',
-          hours: 'Daily 08:00 – 21:00',
-          dishes: ['Melbourne Orange Iced Latte', 'Grilled Steak Rice Bowl', 'Seafood Tomato Risotto'],
-          description: 'Bright, high-value Taipa brunch café loved by locals for generous warm grain bowls, roasted veggies, and its signature layered Melbourne Orange Iced Latte.',
-          image: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=900&q=80',
-          videoId: 'BzP8p9jdpBc',
-          videoTitle: 'Tried Macau’s BEST Street Food! 🇲🇴 TAIPA Village Food Walking Tour 4K',
+          "videoId": "fxDrHwLkLNk",
+          "title": "[Macao] Tasty Macau | Portuguese Food & Unique Cuisine",
+          "channel": "ming Worldwide",
+          "spotId": "fernandos-hac-sa",
+          "tag": "Coloane & Taipa"
         },
         {
-          id: 'flat-iron-steak',
-          name: 'Flat Iron Steak & TLF',
-          cn: 'Flat Iron Steak 澳門新濠影滙',
-          emoji: '🥩',
-          category: 'dining',
-          isNew: true,
-          zone: 'C1',
-          zoneLabel: 'Cotai • C1',
-          rating: '4.8',
-          coords: [22.14080, 113.56040],
-          shuttleTip: 'Super close to One Oasis (just 3 km)! Take C1 to Lotus LRT Station (C3) and walk straight into Studio City Level 1.',
-          busRoute: 'C1',
-          address: 'Shop 1078 & 1079, Level 1, Studio City Macau, Cotai',
-          hours: 'Sun–Thu 12:00 – 22:00, Fri–Sat 12:00 – 23:00',
-          dishes: ['230g US Flat Iron Steak', 'Wagyu Beef Lasagna', 'Truffle Fries'],
-          description: 'Sleek steakhouse & lasagna bar inside Studio City serving sizzling prime flat iron steaks, crispy beef-tallow fries, and rich layered lasagnas at great Cotai value.',
-          image: 'https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=900&q=80',
-          videoId: 'DgsxZdMK76Q',
-          videoTitle: '【澳門🇲🇴】在地人帶路澳門5大必吃隱藏美食｜Macao Food Tour',
-        },
-        {
-          id: 'tip-kei-curry',
-          name: 'Tip Kei Curry (Nicholas Tse Spot)',
-          cn: '疊記咖喱 (謝霆鋒探店)',
-          emoji: '🍛',
-          category: 'street-food',
-          isNew: true,
-          zone: 'T1',
-          zoneLabel: 'Taipa • T1 / C1',
-          rating: '4.5',
-          coords: [22.15385, 113.55695],
-          shuttleTip: 'Take C1 to Pai Kok / Galaxy (C6) or T1 to Flower City (T4), then stroll into Taipa Village.',
-          busRoute: 'T1',
-          address: 'Taipa Village & Polytec Garden (澳門疊記咖喱)',
-          hours: 'Daily 11:30 – 22:00',
-          dishes: ['Signature Curry Beef Offal (咖喱牛雜)', 'Braised Beef Brisket Noodles', 'Secret Chili Oil'],
-          description: 'Legendary 77-year-old Macau curry institution famously visited by Nicholas Tse (謝霆鋒). Known for slow-braised beef tripe, tendon, and fragrant Macanese curry chili sauce.',
-          image: 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=900&q=80',
-          videoId: '46uJP2_lMF4',
-          videoTitle: '【澳門美食】澳門必吃牛雜與街頭小吃攻略',
-        },
-        {
-          id: '3345-coffee-vinyl',
-          name: '3345 Coffee & Vinyl',
-          cn: '叁叁｜肆伍 唱片咖啡店',
-          emoji: '💿',
-          category: 'cafe',
-          isNew: true,
-          zone: 'COLOANE',
-          zoneLabel: 'Coloane • Near One Oasis',
-          rating: '4.8',
-          coords: [22.11805, 113.55150],
-          shuttleTip: 'Only a 4-minute taxi or 15-minute scenic stroll from One Oasis into historic Coloane Village!',
-          busRoute: 'T1',
-          address: '11 Rua dos Negociantes (路環客商街11號), Coloane Village',
-          hours: 'Daily 11:00 – 19:00',
-          dishes: ['Hand-Drip Single Origin', 'Dirty Latte', 'Vinyl Listening Session (2F)'],
-          description: "Macau's first vinyl record coffee shop! Enjoy serene warm-wood specialty coffee on the 1st floor, then head upstairs to a floor-to-ceiling wall of classic & cat-themed vinyl records.",
-          image: 'https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=900&q=80',
-          videoId: 'zGxWROr1HZg',
-          videoTitle: 'Macau Street FOOD TOUR & Hidden Gems',
-        },
-        {
-          id: 'lord-stow-coloane',
-          name: "Lord Stow's Bakery (Original)",
-          cn: '安德魯餅店 (路環總店)',
-          emoji: '🥧',
-          category: 'bakery',
-          zone: 'COLOANE',
-          zoneLabel: 'Coloane • Near One Oasis',
-          rating: '4.6',
-          coords: [22.11855, 113.55195],
-          shuttleTip: 'Right down the road from One Oasis! Just a 4-min ride or pleasant walk to Coloane Village square.',
-          busRoute: 'T1',
-          address: '1 Rua do Tassara, Coloane Town Square',
-          hours: 'Daily 07:00 – 21:00',
-          dishes: ['Original Portuguese Egg Tart', 'Apple Strudel', 'Iced Coffee'],
-          description: 'The historic 1989 birthplace of the Macanese Portuguese egg tart. Grab warm caramelized custard tarts fresh from the oven by the quiet Coloane waterfront.',
-          image: 'https://images.unsplash.com/photo-1621303837174-89787a7d4729?auto=format&fit=crop&w=900&q=80',
-          videoId: '46uJP2_lMF4',
-          videoTitle: '【澳門美食】安德魯蛋塔與經典葡撻評比',
-        },
-        {
-          id: 'fernandos-hac-sa',
-          name: "Fernando's Restaurant",
-          cn: '法蘭度餐廳 (黑沙海灘)',
-          emoji: '🍗',
-          category: 'dining',
-          zone: 'COLOANE',
-          zoneLabel: 'Coloane • Near One Oasis',
-          rating: '4.2',
-          coords: [22.12130, 113.57180],
-          shuttleTip: 'Short 6-minute taxi ride east from One Oasis along Estrada de Hac Sa.',
-          busRoute: 'T1',
-          address: '9 Praia de Hac Sa, Coloane',
-          hours: 'Daily 12:00 – 21:30',
-          dishes: ['Roast Suckling Pig', 'Clams in Garlic & Olive Oil', 'Red Sangria'],
-          description: "Macau's most famous rustic beachside Portuguese tavern tucked behind Hac Sa black-sand beach. Expect crispy wood-oven bread, sizzling garlic clams, and cold jugs of sangria.",
-          image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=80',
-          videoId: 'fxDrHwLkLNk',
-          videoTitle: '[Macao] Tasty Macau | Portuguese Food & Unique Cuisine',
-        },
-        {
-          id: 'broadway-food-street',
-          name: 'Broadway Food Street',
-          cn: '百老匯美食街',
-          emoji: '🍢',
-          category: 'street-food',
-          zone: 'T1',
-          zoneLabel: 'Cotai/Taipa • T1',
-          rating: '4.3',
-          coords: [22.14753, 113.55226],
-          shuttleTip: 'Direct stop on T1! Hop off right at Broadway Macau (T3).',
-          busRoute: 'T1',
-          address: 'Broadway Macau, Av. Marginal Flor de Lotus, Cotai',
-          hours: 'Daily 11:00 – 23:00',
-          dishes: ['Claypot Rice', 'Cheung Chau Mango Mochi', 'Portuguese Grilled Skewers'],
-          description: 'Open-air hawker-style promenade with over 40 famous Macanese and Asian street food stalls, Michelin-listed local eateries, and live evening performances.',
-          image: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=80',
-          videoId: 'BzP8p9jdpBc',
-          videoTitle: 'Tried Macau’s BEST Street Food! 🇲🇴 TAIPA Village Food Walking Tour 4K',
-        },
-        {
-          id: 'lord-stow-venetian',
-          name: "Lord Stow's Bakery (Venetian)",
-          cn: '安德魯餅店 (威尼斯人店)',
-          emoji: '🍮',
-          category: 'bakery',
-          zone: 'C1',
-          zoneLabel: 'Cotai • C1',
-          rating: '4.4',
-          coords: [22.14840, 113.56020],
-          shuttleTip: 'Take C1 straight to The Venetian Macau (C5), then head up to the Grand Canal Shoppes.',
-          busRoute: 'C1',
-          address: 'Shop 870, Grand Canal Shoppes, The Venetian Macao',
-          hours: 'Daily 10:00 – 22:30',
-          dishes: ['Fresh Portuguese Egg Tarts', 'Earl Grey Tea', 'Sausage Roll'],
-          description: "Skip the trek when it's raining—enjoy Lord Stow's iconic flaky, blistered egg tarts right alongside the indoor Venetian canals.",
-          image: 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=900&q=80',
-          videoId: '46uJP2_lMF4',
-          videoTitle: '【澳門美食】澳門13家必吃美食大集合',
-        },
-        {
-          id: 'tai-lei-loi-kei',
-          name: 'Tai Lei Loi Kei',
-          cn: '大利來記豬扒包',
-          emoji: '🥪',
-          category: 'street-food',
-          zone: 'T1',
-          zoneLabel: 'Taipa • T1 / C1',
-          rating: '4.1',
-          coords: [22.15410, 113.55620],
-          shuttleTip: 'Take C1 to Pai Kok / Galaxy (C6) or T1 to Flower City (T4), then walk 5 mins to Rua do Cunha.',
-          busRoute: 'T1',
-          address: '35 Rua Correia da Silva, Taipa Village',
-          hours: 'Daily 08:00 – 18:00',
-          dishes: ['Bone-in Pork Chop Bun', 'Curry Fish Balls', 'Silk-Stocking Milk Tea'],
-          description: "Macau's quintessential pork chop bun spot in Old Taipa Village—marinated crispy fried pork chop tucked inside a crusty Portuguese papo-seco bun.",
-          image: 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=900&q=80',
-          videoId: 'BzP8p9jdpBc',
-          videoTitle: 'Tried Macau’s BEST Street Food! 🇲🇴 TAIPA Village Food Walking Tour 4K',
-        },
-        {
-          id: 'sei-kee-cafe',
-          name: 'Sei Kee Café (Taipa)',
-          cn: '世記咖啡 (氹仔外賣店)',
-          emoji: '☕',
-          category: 'cafe',
-          zone: 'T1',
-          zoneLabel: 'Taipa • T1 / C1',
-          rating: '4.3',
-          coords: [22.15340, 113.55640],
-          shuttleTip: 'Take C1 to Pai Kok (C6) or T1 to Flower City (T4) — 4-minute stroll to Largo dos Bombeiros.',
-          busRoute: 'T1',
-          address: '1 Largo dos Bombeiros, Taipa Village',
-          hours: 'Daily 10:30 – 18:30',
-          dishes: ['Claypot Charcoal Coffee', 'Thick Scrambled Egg & Pork Chop Bun', 'Peanut Butter Toast'],
-          description: 'Famous for brewing coffee in traditional claypots over charcoal for a silky, bold roast. Pair it with their fluffy thick-egg toast.',
-          image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80',
-          videoId: '40-06hZKaDw',
-          videoTitle: 'Macau Hidden Chinese Street Food Breakfast Market',
-        },
-        {
-          id: 'antonio-taipa',
-          name: 'António Macau',
-          cn: '安東尼奧餐廳',
-          emoji: '🍷',
-          category: 'dining',
-          zone: 'T1',
-          zoneLabel: 'Taipa • T1 / C1',
-          rating: '4.2',
-          coords: [22.15390, 113.55710],
-          shuttleTip: 'Hop off C1 at Pai Kok (C6) or T1 at Flower City (T4) and walk into cobbled Taipa Village.',
-          busRoute: 'T1',
-          address: '18 Rua dos Clérigos, Taipa Village',
-          hours: 'Daily 11:00 – 22:00',
-          dishes: ['Bacalhau à Brás', 'Flambéed Chouriço', 'Portuguese Seafood Rice'],
-          description: 'Michelin-recommended fine Portuguese restaurant with blue-and-white azulejo tiles, tableside flambéed chorizo, and warm hospitality.',
-          image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80',
-          videoId: '_UcL4fBfB2o',
-          videoTitle: 'Taipa Village Portuguese & Macanese Food Tour | Macau',
-        },
-        {
-          id: 'margarets-cafe',
-          name: "Margaret's Café e Nata",
-          cn: '瑪嘉烈蛋撻店',
-          emoji: '🧁',
-          category: 'bakery',
-          zone: 'M1',
-          zoneLabel: 'Peninsula • M1/M2',
-          rating: '4.2',
-          coords: [22.19120, 113.54140],
-          shuttleTip: 'Take M1/M2 to New Yaohan (M4) — only a 2-minute walk across the street!',
-          busRoute: 'M1',
-          address: '17B Rua do Comandante Mata e Oliveira, Macau Peninsula',
-          hours: 'Mon–Tue, Thu–Sun 08:30 – 16:30 (Closed Wed)',
-          dishes: ['Crispy Portuguese Egg Tart', 'Iced Lemon Tea', 'Yogurt'],
-          description: "Tucked in an alley steps from New Yaohan, Margaret's serves ultra-crispy puff pastry egg tarts with rich, creamy caramelized custard.",
-          image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80',
-          videoId: '46uJP2_lMF4',
-          videoTitle: '【澳門美食】澳門13家必吃美食大集合！',
-        },
-        {
-          id: 'wong-chi-kei',
-          name: 'Wong Chi Kei',
-          cn: '黃枝記粥麵 (議事亭前地)',
-          emoji: '🍜',
-          category: 'dining',
-          zone: 'M1',
-          zoneLabel: 'Peninsula • M1/M2',
-          rating: '4.1',
-          coords: [22.19370, 113.53980],
-          shuttleTip: 'Take M1/M2 to New Yaohan (M4), then walk 6 minutes north to Senado Square.',
-          busRoute: 'M1',
-          address: '17 Largo do Senado, Macau Peninsula',
-          hours: 'Daily 08:30 – 23:00',
-          dishes: ['Bamboo-Pole Shrimp Roe Noodles', 'Wonton Noodle Soup', 'Water Crab Congee'],
-          description: 'Iconic 1946 Cantonese noodle house overlooking Senado Square, prized for springy handmade bamboo-pole egg noodles dusted with savory shrimp roe.',
-          image: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=80',
-          videoId: 'DgsxZdMK76Q',
-          videoTitle: '【澳門🇲🇴】在地人帶路澳門5大必吃隱藏美食｜超狂水蟹粥',
-        },
-        {
-          id: 'wing-lei-wynn',
-          name: 'Wing Lei (Wynn Macau)',
-          cn: '永利軒 (米芝蓮二星)',
-          emoji: '🥟',
-          category: 'fine-dining',
-          zone: 'M1',
-          zoneLabel: 'Peninsula • M1/M2',
-          rating: '4.5',
-          coords: [22.18820, 113.54770],
-          shuttleTip: 'Direct stop on M1/M2! Step right off the shuttle at Wynn Macau (M3).',
-          busRoute: 'M1',
-          address: 'G/F, Wynn Macau, Rua Cidade de Sintra',
-          hours: 'Mon–Sat 11:30–15:00, 18:00–23:00; Sun 10:30–15:30',
-          dishes: ['Crispy Barbecue Pork (叉燒)', 'Crystal Shrimp Dumplings', 'Snow-Capped Char Siu Bao'],
-          description: 'Two-Michelin-starred Cantonese dining hall famous for its shimmering crystal dragon sculpture and exquisite handcrafted dim sum.',
-          image: 'https://images.unsplash.com/photo-1496116218417-1a781b1c416c?auto=format&fit=crop&w=900&q=80',
-          videoId: 'A6gn1nc3h2E',
-          videoTitle: 'Fine Dining & Best Restaurants in Macau',
-        },
+          "videoId": "40-06hZKaDw",
+          "title": "Macau Hidden Chinese Street Food Breakfast Market | 澳門隱世早餐",
+          "channel": "SHOOTANDCHOP",
+          "spotId": "sei-kee-cafe",
+          "tag": "Morning Eats"
+        }
       ],
-
-      videos: [
+      "plans": [
         {
-          videoId: 'haq-8ggf_pU',
-          title: '人均$1000倫敦人漢普閣：即叫即煮海鮮、佛跳牆、魚子醬、龍蝦、乳豬！',
-          channel: 'Alfred Chan',
-          spotId: 'hampton-court-londoner',
-          tag: 'Cotai Luxury Buffet • C1',
-        },
-        {
-          videoId: 'H-RfqSQomYQ',
-          title: '【澳門美食探店】威記牛雜小食丨永樂70年牛雜老字號丨可能係全澳門最好食牛雜',
-          channel: '澳門3.3 (叄點叄食堂)',
-          spotId: 'wai-kei-beef-offal',
-          tag: 'Cinema Alegria Supper • M1/M2',
-        },
-        {
-          videoId: '57SLZGkymL0',
-          title: '【澳門篇】廣潮福粉麵食館｜30蚊起大大碗肥蠔豬骨湯粉麵！',
-          channel: '西DorSi',
-          spotId: 'mou-sam-taipa',
-          tag: 'Taipa Local Noodles • T1',
-        },
-        {
-          videoId: 'BzP8p9jdpBc',
-          title: 'Tried Macau’s BEST Street Food! 🇲🇴 TAIPA Village Food Walking Tour 4K',
-          channel: 'Discovery Walking 4K',
-          spotId: 'tai-lei-loi-kei',
-          tag: 'Taipa Village • T1 / C1',
-        },
-        {
-          videoId: '46uJP2_lMF4',
-          title: '【澳門美食】澳門13家必吃美食大集合！蛋塔、雞蛋仔、牛雜一次吃爆',
-          channel: '紫雨趣旅行',
-          spotId: 'panpan-bakery',
-          tag: 'Egg Tarts & Offal • M1/M2',
-        },
-        {
-          videoId: 'DgsxZdMK76Q',
-          title: '【澳門🇲🇴】別再只吃蛋撻！在地人帶路澳門5大必吃隱藏美食｜水蟹粥',
-          channel: 'Outdoor玩家老尼 Rodney Man',
-          spotId: 'wong-chi-kei',
-          tag: 'Local Hidden Gems • M1/M2',
-        },
-        {
-          videoId: '_UcL4fBfB2o',
-          title: 'Taipa Village Portuguese & Macanese Food Tour | Macau',
-          channel: 'Cooking & Travel with Thet',
-          spotId: 'antonio-taipa',
-          tag: 'Portuguese Cuisine • T1',
-        },
-        {
-          videoId: 'fxDrHwLkLNk',
-          title: '[Macao] Tasty Macau | Portuguese Food & Unique Cuisine',
-          channel: 'ming Worldwide',
-          spotId: 'fernandos-hac-sa',
-          tag: 'Coloane & Taipa',
-        },
-        {
-          videoId: '40-06hZKaDw',
-          title: 'Macau Hidden Chinese Street Food Breakfast Market | 澳門隱世早餐',
-          channel: 'SHOOTANDCHOP',
-          spotId: 'sei-kee-cafe',
-          tag: 'Morning Eats',
-        },
-      ],
-
-      plans: [
-        {
-          id: 'taipa-lunch-walk-dinner-coffee',
-          title: 'Taipa Lunch, Scenic Walk & Dinner + Coffee',
-          summary: 'Authentic Taipa oyster noodles for lunch, a scenic lakeside walk through Taipa Houses & Carmo Gardens, traditional claypot coffee, and Michelin Portuguese dinner.',
-          dayOfWeek: 'Sun',
-          createdAt: '2026-12-20',
-          createdBy: 'AI Concierge MCP',
-          color: '#4F46E5',
-          outboundShuttle: {
-            routeId: 'T1',
-            departureTime: '11:30',
-            note: 'Catch T1 from One Oasis (11:30) to Central da Taipa Park (T5) or Supreme Flower City (T6).',
+          "id": "taipa-lunch-walk-dinner-coffee",
+          "title": "Taipa Lunch, Scenic Walk & Dinner + Coffee",
+          "summary": "Authentic Taipa oyster noodles for lunch, a scenic lakeside walk through Taipa Houses & Carmo Gardens, traditional claypot coffee, and Michelin Portuguese dinner.",
+          "dayOfWeek": "Sun",
+          "createdAt": "2026-12-20",
+          "createdBy": "AI Concierge MCP",
+          "color": "#4F46E5",
+          "outboundShuttle": {
+            "routeId": "T1",
+            "departureTime": "11:30",
+            "note": "Catch T1 from One Oasis (11:30) to Central da Taipa Park (T5) or Supreme Flower City (T6)."
           },
-          returnShuttle: {
-            routeId: 'C1',
-            lastBus: '21:30 (CS-5)',
-            note: 'Return via evening C1 from Pai Kok / Galaxy (C6) or Flower City (C7). Last bus cycles at 21:30.',
+          "returnShuttle": {
+            "routeId": "C1",
+            "lastBus": "21:30 (CS-5)",
+            "note": "Return via evening C1 from Pai Kok / Galaxy (C6) or Flower City (C7). Last bus cycles at 21:30."
           },
-          steps: [
+          "steps": [
             {
-              order: 1,
-              time: '11:50',
-              endTime: '12:50',
-              type: 'lunch',
-              emoji: '🦪',
-              title: 'Lunch: Mou Sam Noodle House (武三廣潮福粉麵食館)',
-              spotId: 'mou-sam-taipa',
-              coords: [22.15801, 113.54961],
-              note: 'Order 肉碎蠔仔米粉 + 雙丸貴刁 with house-pickled 酸辣辣椒圈.',
-              transitNote: '6-min walk west from T6 Supreme Flower City.',
+              "order": 1,
+              "time": "11:50",
+              "endTime": "12:50",
+              "type": "lunch",
+              "emoji": "🦪",
+              "title": "Lunch: Mou Sam Noodle House (武三廣潮福粉麵食館)",
+              "spotId": "mou-sam-taipa",
+              "coords": [
+                22.158,
+                113.54946
+              ],
+              "note": "Order 肉碎蠔仔米粉 + 雙丸貴刁 with house-pickled 酸辣辣椒圈.",
+              "transitNote": "6-min walk west from T6 Supreme Flower City."
             },
             {
-              order: 2,
-              time: '13:05',
-              endTime: '14:30',
-              type: 'walk',
-              emoji: '🌿',
-              title: 'Scenic Walk: Taipa Houses & Carmo Gardens (龍環葡韻・嘉模花園)',
-              spotId: null,
-              coords: [22.15300, 113.55940],
-              note: 'Stroll past the mint-green Portuguese villas overlooking the wetland boardwalk and Cotai skyline, then wander down to Rua do Cunha.',
-              transitNote: '12-min shaded walk south-east from Nam San Garden.',
+              "order": 2,
+              "time": "13:05",
+              "endTime": "14:30",
+              "type": "walk",
+              "emoji": "🌿",
+              "title": "Scenic Walk: Taipa Houses & Carmo Gardens (龍環葡韻・嘉模花園)",
+              "spotId": null,
+              "coords": [
+                22.15394,
+                113.55973
+              ],
+              "note": "Stroll past the mint-green Portuguese villas overlooking the wetland boardwalk and Cotai skyline, then wander down to Rua do Cunha.",
+              "transitNote": "12-min shaded walk south-east from Nam San Garden."
             },
             {
-              order: 3,
-              time: '14:40',
-              endTime: '15:40',
-              type: 'coffee',
-              emoji: '☕',
-              title: 'Afternoon Coffee: Sei Kee Café (世記咖啡)',
-              spotId: 'sei-kee-cafe',
-              coords: [22.15340, 113.55640],
-              note: 'Order Claypot Charcoal Coffee (瓦煲炭燒咖啡) & thick scrambled egg toast.',
-              transitNote: '4-min stroll from Taipa Houses to Largo dos Bombeiros.',
+              "order": 3,
+              "time": "14:40",
+              "endTime": "15:40",
+              "type": "coffee",
+              "emoji": "☕",
+              "title": "Afternoon Coffee: Sei Kee Café (世記咖啡)",
+              "spotId": "sei-kee-cafe",
+              "coords": [
+                22.15465,
+                113.55631
+              ],
+              "note": "Order Claypot Charcoal Coffee (瓦煲炭燒咖啡) & thick scrambled egg toast.",
+              "transitNote": "4-min stroll from Taipa Houses to Largo dos Bombeiros."
             },
             {
-              order: 4,
-              time: '18:00',
-              endTime: '20:00',
-              type: 'dinner',
-              emoji: '🍷',
-              title: 'Dinner: António Macau (安東尼奧餐廳)',
-              spotId: 'antonio-taipa',
-              coords: [22.15390, 113.55710],
-              note: 'Classic Macanese-Portuguese dinner: Bacalhau à Brás, flambéed chouriço, and seafood rice.',
-              transitNote: '2-min cobblestone walk in Old Taipa Village.',
-            },
-          ],
-        },
-      ],
+              "order": 4,
+              "time": "18:00",
+              "endTime": "20:00",
+              "type": "dinner",
+              "emoji": "🍷",
+              "title": "Dinner: António Macau (安東尼奧餐廳)",
+              "spotId": "antonio-taipa",
+              "coords": [
+                22.15311,
+                113.55669
+              ],
+              "note": "Classic Macanese-Portuguese dinner: Bacalhau à Brás, flambéed chouriço, and seafood rice.",
+              "transitNote": "2-min cobblestone walk in Old Taipa Village."
+            }
+          ]
+        }
+      ]
     };
     // =========================================================================
     // END APP_CONFIG — GENERIC PROPERTY TRANSIT & LIFESTYLE ENGINE BELOW
@@ -2686,7 +3339,10 @@
         .map((d) => `<span class="bg-orange-50 text-orange-800 border border-orange-200 text-xs font-bold px-2.5 py-1 rounded-full">🍽️ ${escapeHtml(d)}</span>`)
         .join('');
 
-      document.getElementById('modalGoogleMapsLink').href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${spot.name} ${APP_CONFIG.locale.mapsRegion}`)}`;
+      const mapsQuery = Array.isArray(spot.coords) && spot.coords.length === 2
+        ? `${spot.coords[0]},${spot.coords[1]}`
+        : `${spot.name} ${APP_CONFIG.locale.mapsRegion}`;
+      document.getElementById('modalGoogleMapsLink').href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`;
 
       const videoSection = document.getElementById('modalVideoSection');
       if (spot.videoId) {
