@@ -17,11 +17,17 @@ export function createConfigLoader(explicitPath) {
   );
 
   let cachedConfig = null;
-  let cachedMtimeMs = -1;
+  let cachedSig = '';
+
+  function invalidate() {
+    cachedConfig = null;
+    cachedSig = '';
+  }
 
   function load() {
     const stat = fs.statSync(configPath);
-    if (cachedConfig && stat.mtimeMs === cachedMtimeMs) {
+    const sig = `${stat.mtimeMs}:${stat.size}:${stat.ino}`;
+    if (cachedConfig && sig === cachedSig) {
       return cachedConfig;
     }
 
@@ -56,7 +62,7 @@ export function createConfigLoader(explicitPath) {
     }
 
     cachedConfig = parsed;
-    cachedMtimeMs = stat.mtimeMs;
+    cachedSig = sig;
     return cachedConfig;
   }
 
@@ -72,6 +78,7 @@ export function createConfigLoader(explicitPath) {
   return {
     configPath,
     load,
+    invalidate,
     loadBlueprint,
   };
 }

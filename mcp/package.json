@@ -1,7 +1,7 @@
 {
   "name": "property-transit-lifestyle-mcp",
-  "version": "1.0.0",
-  "description": "Config-driven MCP server for Property Transit & Lifestyle Explorer web apps (default: One Oasis Macau Shuttle & Food Adventure). Reads APP_CONFIG directly from index.html or a JSON config for zero-drift agent trip planning.",
+  "version": "2.0.0",
+  "description": "Config-driven MCP server for Property Transit & Lifestyle Explorer web apps (default: One Oasis Macau Shuttle & Food Adventure). Supports pre-visit research, safe map authoring (spots/videos/routes/snapshots), and independent custom plan publishing directly into APP_CONFIG.",
   "type": "module",
   "main": "server.mjs",
   "bin": {
@@ -9,6 +9,7 @@
   },
   "scripts": {
     "start": "node server.mjs",
+    "start:readonly": "node server.mjs --readonly",
     "start:http": "node server.mjs --http --port 3100",
     "test": "node test/verify-mcp.mjs"
   },

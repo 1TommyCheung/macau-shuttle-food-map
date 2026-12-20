@@ -197,6 +197,34 @@ const APP_CONFIG = {
       tag: 'Neighborhood • Route',
     },
   ],
+
+  plans: [                            // Saved custom day plans (also published via MCP `save_plan`)
+    {
+      id: 'unique-plan-slug',
+      title: 'Lunch, Scenic Walk & Dinner + Coffee',
+      summary: '1–2 sentence overview of the custom itinerary.',
+      dayOfWeek: 'Sun',
+      createdAt: '2026-12-20',
+      createdBy: 'AI Concierge MCP',
+      color: '#4F46E5',               // Accent color for numbered 1..N markers & dashed route
+      outboundShuttle: { routeId: 'R1', departureTime: '11:30', note: 'Catch R1 to Stop 2.' },
+      returnShuttle: { routeId: 'R1', lastBus: '21:30', note: 'Return via R1; last bus 21:30.' },
+      steps: [
+        {
+          order: 1,
+          time: '12:00',
+          endTime: '13:00',
+          type: 'lunch',              // lunch | walk | coffee | dinner | sight | snack | activity
+          emoji: '🍜',
+          title: 'Lunch: Local Favorite',
+          spotId: 'unique-slug',      // Links "Details & Video" modal (or null for ad-hoc walks)
+          coords: [LAT, LNG],
+          note: 'What to order or see.',
+          transitNote: '5-min walk from R1 Stop 2.',
+        },
+      ],
+    },
+  ],
 };
 ```
 
@@ -272,12 +300,15 @@ Split replication cleanly across two stages (or two specialized agents):
 
 ---
 
-## 8. Companion MCP Server (Zero-Drift AI Agent Planning)
+## 8. Companion MCP Server v2.0 (Research, Authoring & Independent Plan Publishing)
 
 Because all property data lives inside the single `// BEGIN APP_CONFIG` … `// END APP_CONFIG` block, any app generated from this blueprint automatically works with the reusable **Property Transit & Lifestyle MCP Server** (`mcp/server.mjs`) with **zero code changes**:
 
-* **Single Source of Truth + Hot Reload:** `mcp/lib/config-loader.mjs` extracts `APP_CONFIG` straight from `index.html` (or a standalone `.json` config via `--config` / `PROPERTY_CONFIG_PATH`) and automatically reloads whenever the file changes.
-* **Agent Planning Tools:** Exposes 7 structured tools (`get_property_overview`, `get_next_departures`, `get_route_details`, `search_spots`, `get_spot_details`, `find_nearby`, `plan_itinerary`), 4 MCP resources (`property://overview`, `property://routes`, `property://spots`, `property://blueprint`), and 2 planning prompts (`plan_day_trip`, `late_night_supper`).
-* **Smart Real-World Guardrails:** Evaluates schedules in the property's IANA timezone, enforces weekday/weekend express rules, optimizes outbound shuttle selection against midday timetable gaps, verifies opening hours (including closed days, split shifts, and overnight supper wrap-around), and warns when an itinerary runs past the final return shuttle.
+* **Single Source of Truth (Read + Safe Atomic Write):** `mcp/lib/config-loader.mjs` extracts `APP_CONFIG` straight from `index.html` (or a standalone `.json` config via `--config` / `PROPERTY_CONFIG_PATH`) with hot-reload. `mcp/lib/config-writer.mjs` serializes edits safely with `JSON.stringify`, escapes `</script`, verifies every inline `<script>` block with Node's `vm.Script`, and writes atomically (`tmp` + `renameSync`) so the web app updates immediately without corruption risk.
+* **17 Structured MCP Tools:**
+  * **Discovery & Transit (10 read-safe tools):** `get_property_overview`, `get_map_schema_guide`, `get_next_departures`, `get_route_details`, `search_spots`, `get_spot_details`, `find_nearby`, `plan_itinerary`, `research_place` (live Nominatim geocoding, duplicate check, nearest shuttle stop + walk time, cover image & YouTube embeddability verification), and `list_plans`.
+  * **Map Authoring & Plan Publishing (7 write tools, disabled under `--readonly`):** `upsert_spot`, `remove_spot`, `upsert_video`, `update_route` (auto re-bakes full-resolution OSRM road polylines when stops change), `save_plan` (publishes custom multi-step plans—mixing curated `spotId`s and auto-geocoded scenic walks/activities—directly into `APP_CONFIG.plans` for the web app's **Plans** tab and numbered Leaflet map route overlay), `delete_plan`, and `export_map_snapshot`.
+* **6 Resources & 4 Prompts:** Resources `property://overview`, `property://routes`, `property://spots`, `property://plans`, `property://schema`, `property://blueprint`; prompts `plan_day_trip`, `create_custom_day_plan`, `research_and_add_place`, `late_night_supper`.
+* **Smart Real-World Guardrails:** Evaluates schedules in the property's IANA timezone, enforces weekday/weekend express rules, verifies opening hours (closed days, split shifts, overnight wrap), checks YouTube iframe embeddability, and supports `--readonly` mode for public HTTP deployments.
 * **Dual Transport:** Runs over **stdio** by default (Antigravity, Claude Desktop, Cursor, Windsurf) or **Streamable HTTP** (`node mcp/server.mjs --http --port 3100`) for cloud/remote agents.
 

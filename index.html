@@ -134,6 +134,23 @@
       box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.3);
     }
 
+    .plan-step-marker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 12px;
+      color: #ffffff;
+      background: #4f46e5;
+      border: 3px solid #ffffff;
+      border-radius: 9999px;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.55);
+      transition: transform 0.2s ease;
+    }
+    .plan-step-marker:hover {
+      transform: scale(1.22);
+    }
+
     /* Live GPS Pulsing Blue Dot */
     .gps-dot {
       width: 18px;
@@ -290,27 +307,36 @@
     <!-- LEFT SIDEBAR -->
     <aside id="sidebarPanel" class="w-full md:w-[400px] lg:w-[430px] bg-white border-r border-slate-200 flex flex-col z-20 shadow-lg shrink-0">
       <!-- Sidebar Navigation Tabs -->
-      <nav class="grid grid-cols-4 gap-1 p-2 bg-slate-100 border-b border-slate-200 shrink-0">
+      <nav class="grid grid-cols-5 gap-1 p-2 bg-slate-100 border-b border-slate-200 shrink-0">
         <button
           onclick="switchTab('spots')"
           data-tab="spots"
-          class="tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition bg-white text-brandPrimary shadow-sm"
+          class="tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[10px] font-bold transition bg-white text-brandPrimary shadow-sm"
         >
           <i class="fa-solid fa-utensils text-sm mb-0.5 text-orange-500"></i>
-          <span id="tabLabelSpots">Food Spots</span>
+          <span id="tabLabelSpots">Spots</span>
+        </button>
+        <button
+          onclick="switchTab('plans')"
+          data-tab="plans"
+          class="tab-btn relative flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[10px] font-bold transition text-slate-500 hover:bg-white/60"
+        >
+          <i class="fa-solid fa-compass-drafting text-sm mb-0.5 text-indigo-600"></i>
+          <span id="tabLabelPlans">Plans</span>
+          <span id="plansCountDot" class="hidden absolute top-1 right-1.5 min-w-[15px] h-[15px] px-1 rounded-full bg-indigo-600 text-white text-[9px] font-extrabold flex items-center justify-center">0</span>
         </button>
         <button
           onclick="switchTab('routes')"
           data-tab="routes"
-          class="tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition text-slate-500 hover:bg-white/60"
+          class="tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[10px] font-bold transition text-slate-500 hover:bg-white/60"
         >
           <i class="fa-solid fa-bus text-sm mb-0.5 text-teal-600"></i>
-          <span id="tabLabelRoutes">Bus Routes</span>
+          <span id="tabLabelRoutes">Routes</span>
         </button>
         <button
           onclick="switchTab('videos')"
           data-tab="videos"
-          class="tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition text-slate-500 hover:bg-white/60"
+          class="tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[10px] font-bold transition text-slate-500 hover:bg-white/60"
         >
           <i class="fa-brands fa-youtube text-sm mb-0.5 text-red-600"></i>
           <span id="tabLabelVideos">Videos</span>
@@ -318,7 +344,7 @@
         <button
           onclick="switchTab('passport')"
           data-tab="passport"
-          class="tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition text-slate-500 hover:bg-white/60"
+          class="tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[10px] font-bold transition text-slate-500 hover:bg-white/60"
         >
           <i class="fa-solid fa-passport text-sm mb-0.5 text-amber-500"></i>
           <span id="tabLabelPassport">Passport</span>
@@ -339,6 +365,35 @@
 
         <!-- Scrollable Spot Cards -->
         <div id="spotListContainer" class="flex-1 overflow-y-auto p-3 space-y-3 bg-slate-50/70">
+        </div>
+      </section>
+
+      <!-- TAB 1.5: AI AGENT & CUSTOM DAY PLANS -->
+      <section id="tab-plans" class="tab-content hidden flex-1 flex flex-col overflow-hidden">
+        <div class="p-3 bg-white border-b border-slate-100 shrink-0 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-extrabold text-sm text-slate-800 flex items-center gap-1.5">
+                <i class="fa-solid fa-compass-drafting text-indigo-600"></i>
+                Saved Day Plans
+              </h2>
+              <p class="text-[11px] text-slate-500">
+                Custom shuttle-synced plans created via MCP or concierge.
+              </p>
+            </div>
+            <button
+              id="togglePlanOverlayBtn"
+              onclick="togglePlanLayer()"
+              class="shrink-0 bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl shadow-sm transition"
+            >
+              Show on Map
+            </button>
+          </div>
+          <div id="planSelectorPills" class="flex gap-1.5 overflow-x-auto pb-0.5">
+          </div>
+        </div>
+
+        <div id="planDetailsContainer" class="flex-1 overflow-y-auto p-3 space-y-3 bg-slate-50/70">
         </div>
       </section>
 
@@ -1306,6 +1361,78 @@
           tag: 'Morning Eats',
         },
       ],
+
+      plans: [
+        {
+          id: 'taipa-lunch-walk-dinner-coffee',
+          title: 'Taipa Lunch, Scenic Walk & Dinner + Coffee',
+          summary: 'Authentic Taipa oyster noodles for lunch, a scenic lakeside walk through Taipa Houses & Carmo Gardens, traditional claypot coffee, and Michelin Portuguese dinner.',
+          dayOfWeek: 'Sun',
+          createdAt: '2026-12-20',
+          createdBy: 'AI Concierge MCP',
+          color: '#4F46E5',
+          outboundShuttle: {
+            routeId: 'T1',
+            departureTime: '11:30',
+            note: 'Catch T1 from One Oasis (11:30) to Central da Taipa Park (T5) or Supreme Flower City (T6).',
+          },
+          returnShuttle: {
+            routeId: 'C1',
+            lastBus: '21:30 (CS-5)',
+            note: 'Return via evening C1 from Pai Kok / Galaxy (C6) or Flower City (C7). Last bus cycles at 21:30.',
+          },
+          steps: [
+            {
+              order: 1,
+              time: '11:50',
+              endTime: '12:50',
+              type: 'lunch',
+              emoji: '🦪',
+              title: 'Lunch: Mou Sam Noodle House (武三廣潮福粉麵食館)',
+              spotId: 'mou-sam-taipa',
+              coords: [22.15801, 113.54961],
+              note: 'Order 肉碎蠔仔米粉 + 雙丸貴刁 with house-pickled 酸辣辣椒圈.',
+              transitNote: '6-min walk west from T6 Supreme Flower City.',
+            },
+            {
+              order: 2,
+              time: '13:05',
+              endTime: '14:30',
+              type: 'walk',
+              emoji: '🌿',
+              title: 'Scenic Walk: Taipa Houses & Carmo Gardens (龍環葡韻・嘉模花園)',
+              spotId: null,
+              coords: [22.15300, 113.55940],
+              note: 'Stroll past the mint-green Portuguese villas overlooking the wetland boardwalk and Cotai skyline, then wander down to Rua do Cunha.',
+              transitNote: '12-min shaded walk south-east from Nam San Garden.',
+            },
+            {
+              order: 3,
+              time: '14:40',
+              endTime: '15:40',
+              type: 'coffee',
+              emoji: '☕',
+              title: 'Afternoon Coffee: Sei Kee Café (世記咖啡)',
+              spotId: 'sei-kee-cafe',
+              coords: [22.15340, 113.55640],
+              note: 'Order Claypot Charcoal Coffee (瓦煲炭燒咖啡) & thick scrambled egg toast.',
+              transitNote: '4-min stroll from Taipa Houses to Largo dos Bombeiros.',
+            },
+            {
+              order: 4,
+              time: '18:00',
+              endTime: '20:00',
+              type: 'dinner',
+              emoji: '🍷',
+              title: 'Dinner: António Macau (安東尼奧餐廳)',
+              spotId: 'antonio-taipa',
+              coords: [22.15390, 113.55710],
+              note: 'Classic Macanese-Portuguese dinner: Bacalhau à Brás, flambéed chouriço, and seafood rice.',
+              transitNote: '2-min cobblestone walk in Old Taipa Village.',
+            },
+          ],
+        },
+      ],
     };
     // =========================================================================
     // END APP_CONFIG — GENERIC PROPERTY TRANSIT & LIFESTYLE ENGINE BELOW
@@ -1360,6 +1487,10 @@
     let spotsVisible = true;
     let landmarksLayerGroup = null;
     let landmarksVisible = true;
+    let planLayerGroup = null;
+    let planVisible = false;
+    let activePlanId = (APP_CONFIG.plans && APP_CONFIG.plans[0]?.id) || null;
+    const planMarkersByIdx = {};
 
     let activeRouteId = ROUTE_IDS[0] || null;
     let currentSpotZoneFilter = APP_CONFIG.zones[0]?.id || 'ALL';
@@ -1579,6 +1710,19 @@
         `)
         .join('');
 
+      const planBtn =
+        (APP_CONFIG.plans || []).length > 0
+          ? `
+        <button
+          onclick="togglePlanLayer()"
+          id="mapToggle-PLAN"
+          class="pointer-events-auto flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold shadow-md border-2 border-slate-300 bg-white/95 text-slate-600 transition"
+          title="Toggle active day plan route overlay"
+        >
+          🧭 Plan
+        </button>`
+          : '';
+
       container.innerHTML = `
         ${routeButtons}
         <button
@@ -1588,6 +1732,7 @@
         >
           ${escapeHtml(APP_CONFIG.ui.spotsToggleLabel)}
         </button>
+        ${planBtn}
         <button
           onclick="toggleLandmarksLayer()"
           id="mapToggle-LANDMARKS"
@@ -1664,6 +1809,9 @@
 
       spotLayerGroup = L.layerGroup().addTo(map);
       renderSpotMarkers();
+
+      planLayerGroup = L.layerGroup();
+      renderPlanMapOverlay();
 
       map.on('dragstart', () => {
         if (gpsActive) gpsAutoFollow = false;
@@ -2719,9 +2867,13 @@
       document.querySelectorAll('.tab-btn').forEach((btn) => {
         const active = btn.dataset.tab === tabName;
         btn.className = active
-          ? 'tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition bg-white text-brandPrimary shadow-sm'
-          : 'tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition text-slate-500 hover:bg-white/60';
+          ? 'tab-btn relative flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[10px] font-bold transition bg-white text-brandPrimary shadow-sm'
+          : 'tab-btn relative flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[10px] font-bold transition text-slate-500 hover:bg-white/60';
       });
+
+      if (tabName === 'plans' && getActivePlan() && !planVisible) {
+        togglePlanLayer(true, true);
+      }
 
       if (window.innerWidth < 768 && isMobileMapVisible) {
         toggleMobileView();
@@ -2953,6 +3105,393 @@
     }
 
     // =========================================================================
+    // SAVED DAY PLANS ENGINE (SIDEBAR TIMELINE + NUMBERED MAP ROUTE OVERLAY)
+    // =========================================================================
+    function getActivePlan() {
+      const plans = APP_CONFIG.plans || [];
+      if (!plans.length) return null;
+      return plans.find((p) => p.id === activePlanId) || plans[0];
+    }
+
+    function updatePlanToggleButtons() {
+      const plan = getActivePlan();
+      const color = plan?.color || '#4F46E5';
+      const panelBtn = document.getElementById('togglePlanOverlayBtn');
+      const mapBtn = document.getElementById('mapToggle-PLAN');
+
+      if (panelBtn) {
+        if (!plan) {
+          panelBtn.classList.add('hidden');
+        } else {
+          panelBtn.classList.remove('hidden');
+          if (planVisible) {
+            panelBtn.textContent = 'Hide on Map';
+            panelBtn.className =
+              'shrink-0 bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-bold px-2.5 py-1.5 rounded-xl shadow-sm transition';
+          } else {
+            panelBtn.textContent = 'Show on Map';
+            panelBtn.className =
+              'shrink-0 bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl shadow-sm transition';
+          }
+        }
+      }
+
+      if (mapBtn) {
+        if (planVisible) {
+          mapBtn.style.backgroundColor = color;
+          mapBtn.style.borderColor = color;
+          mapBtn.style.color = '#ffffff';
+        } else {
+          mapBtn.style.backgroundColor = 'rgba(255,255,255,0.95)';
+          mapBtn.style.borderColor = '#cbd5e1';
+          mapBtn.style.color = '#475569';
+        }
+      }
+    }
+
+    function renderPlansPanel() {
+      const plans = APP_CONFIG.plans || [];
+      const badge = document.getElementById('plansCountDot');
+      const pillsEl = document.getElementById('planSelectorPills');
+      const detailsEl = document.getElementById('planDetailsContainer');
+
+      if (badge) {
+        if (plans.length > 0) {
+          badge.textContent = String(plans.length);
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      if (!plans.length) {
+        if (pillsEl) pillsEl.innerHTML = '';
+        if (detailsEl) {
+          detailsEl.innerHTML = `
+            <div class="bg-white rounded-2xl p-6 text-center border border-slate-200 shadow-sm">
+              <div class="text-3xl mb-2">🧭</div>
+              <p class="font-extrabold text-sm text-slate-800">No Saved Day Plans Yet</p>
+              <p class="text-xs text-slate-500 mt-1">
+                Ask your AI agent via the MCP <code>save_plan</code> tool to build a custom lunch, walk, coffee &amp; dinner itinerary—it will appear here automatically.
+              </p>
+            </div>
+          `;
+        }
+        updatePlanToggleButtons();
+        return;
+      }
+
+      const activePlan = getActivePlan();
+      activePlanId = activePlan.id;
+      const planColor = activePlan.color || '#4F46E5';
+
+      if (pillsEl) {
+        pillsEl.innerHTML = plans
+          .map((p) => {
+            const isSel = p.id === activePlan.id;
+            return `
+              <button
+                onclick="selectPlan('${escapeHtml(p.id)}')"
+                style="${isSel ? `background-color:${p.color || '#4F46E5'};color:#ffffff;border-color:${p.color || '#4F46E5'};` : ''}"
+                class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border transition ${
+                  isSel
+                    ? 'shadow-sm'
+                    : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
+                }"
+              >
+                ${escapeHtml(p.dayOfWeek ? `${p.dayOfWeek} · ` : '')}${escapeHtml(p.title)}
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      const outboundHtml = activePlan.outboundShuttle
+        ? `
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex items-start gap-2.5">
+            <span class="text-lg leading-none mt-0.5">🚌</span>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Outbound Shuttle</span>
+                ${
+                  activePlan.outboundShuttle.routeId
+                    ? `<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-extrabold">${escapeHtml(activePlan.outboundShuttle.routeId)}</span>`
+                    : ''
+                }
+                ${
+                  activePlan.outboundShuttle.departureTime
+                    ? `<span class="text-[11px] font-mono font-bold text-emerald-900">${escapeHtml(activePlan.outboundShuttle.departureTime)}</span>`
+                    : ''
+                }
+              </div>
+              <p class="text-[11px] text-emerald-900 mt-1 leading-snug">${escapeHtml(activePlan.outboundShuttle.note || '')}</p>
+            </div>
+          </div>
+        `
+        : '';
+
+      const stepsHtml = (activePlan.steps || [])
+        .map((step, idx) => {
+          const linkedSpot = step.spotId
+            ? APP_CONFIG.spots.find((s) => s.id === step.spotId)
+            : null;
+          const timeLabel = step.endTime
+            ? `${step.time || ''} – ${step.endTime}`
+            : step.time || '';
+          const typeBadge = step.type
+            ? `<span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold uppercase">${escapeHtml(step.type)}</span>`
+            : '';
+
+          return `
+            <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm hover:border-indigo-300 transition">
+              <div class="flex items-start gap-2.5">
+                <div
+                  class="w-7 h-7 rounded-full text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-sm mt-0.5"
+                  style="background:${planColor};"
+                >
+                  ${escapeHtml(step.order ?? idx + 1)}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                    ${timeLabel ? `<span class="text-[11px] font-mono font-bold text-indigo-700">${escapeHtml(timeLabel)}</span>` : ''}
+                    ${typeBadge}
+                  </div>
+                  <h4 class="font-extrabold text-xs sm:text-sm text-slate-800 leading-snug">
+                    ${escapeHtml(step.emoji || '📍')} ${escapeHtml(step.title)}
+                  </h4>
+                  ${
+                    step.note
+                      ? `<p class="text-[11px] text-slate-600 mt-1 leading-relaxed">${escapeHtml(step.note)}</p>`
+                      : ''
+                  }
+                  ${
+                    step.transitNote
+                      ? `<p class="text-[10px] font-semibold text-slate-500 mt-1.5 flex items-center gap-1"><i class="fa-solid fa-person-walking text-indigo-500"></i> ${escapeHtml(step.transitNote)}</p>`
+                      : ''
+                  }
+                  <div class="flex flex-wrap items-center gap-1.5 mt-2.5">
+                    <button
+                      onclick="focusPlanStepOnMap(${idx})"
+                      class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold transition"
+                    >
+                      <i class="fa-solid fa-location-dot mr-1"></i>Pin on Map
+                    </button>
+                    ${
+                      linkedSpot
+                        ? `<button
+                            onclick="openSpotModal('${escapeHtml(linkedSpot.id)}')"
+                            class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold transition"
+                          >
+                            Details &amp; Video 🎬
+                          </button>`
+                        : ''
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      const returnHtml = activePlan.returnShuttle
+        ? `
+          <div class="bg-slate-800 text-white rounded-2xl p-3 flex items-start gap-2.5">
+            <span class="text-lg leading-none mt-0.5">🏠</span>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">Return to Hub</span>
+                ${
+                  activePlan.returnShuttle.routeId
+                    ? `<span class="px-1.5 py-0.5 rounded bg-white/15 text-white text-[10px] font-extrabold">${escapeHtml(activePlan.returnShuttle.routeId)}</span>`
+                    : ''
+                }
+                ${
+                  activePlan.returnShuttle.lastBus
+                    ? `<span class="text-[10px] font-mono text-amber-200">Last: ${escapeHtml(activePlan.returnShuttle.lastBus)}</span>`
+                    : ''
+                }
+              </div>
+              <p class="text-[11px] text-slate-200 mt-1 leading-snug">${escapeHtml(activePlan.returnShuttle.note || '')}</p>
+            </div>
+          </div>
+        `
+        : '';
+
+      if (detailsEl) {
+        detailsEl.innerHTML = `
+          <div class="bg-white rounded-2xl p-3.5 border-2 shadow-sm" style="border-color:${planColor}33;">
+            <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+              ${
+                activePlan.dayOfWeek
+                  ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold text-white" style="background:${planColor};">${escapeHtml(activePlan.dayOfWeek)}</span>`
+                  : ''
+              }
+              ${
+                activePlan.createdBy
+                  ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">✨ ${escapeHtml(activePlan.createdBy)}</span>`
+                  : ''
+              }
+              ${
+                activePlan.createdAt
+                  ? `<span class="text-[10px] text-slate-400 font-mono ml-auto">${escapeHtml(activePlan.createdAt)}</span>`
+                  : ''
+              }
+            </div>
+            <h3 class="font-extrabold text-sm text-slate-900 leading-snug">${escapeHtml(activePlan.title)}</h3>
+            ${
+              activePlan.summary
+                ? `<p class="text-xs text-slate-600 mt-1 leading-relaxed">${escapeHtml(activePlan.summary)}</p>`
+                : ''
+            }
+          </div>
+          ${outboundHtml}
+          <div class="space-y-2.5">${stepsHtml}</div>
+          ${returnHtml}
+        `;
+      }
+
+      updatePlanToggleButtons();
+    }
+
+    function selectPlan(planId) {
+      activePlanId = planId;
+      renderPlansPanel();
+      renderPlanMapOverlay();
+      if (planVisible) {
+        fitMapToActivePlan();
+      }
+    }
+
+    function renderPlanMapOverlay() {
+      if (!planLayerGroup) return;
+      planLayerGroup.clearLayers();
+      Object.keys(planMarkersByIdx).forEach((k) => delete planMarkersByIdx[k]);
+
+      const plan = getActivePlan();
+      if (!plan || !Array.isArray(plan.steps) || !plan.steps.length) return;
+
+      const color = plan.color || '#4F46E5';
+      const coords = plan.steps
+        .map((s) => s.coords)
+        .filter((c) => Array.isArray(c) && c.length === 2);
+
+      if (coords.length >= 2) {
+        // White underlay for high contrast
+        L.polyline(coords, {
+          color: '#ffffff',
+          weight: 7,
+          opacity: 0.9,
+          lineCap: 'round',
+          lineJoin: 'round',
+        }).addTo(planLayerGroup);
+
+        // Dashed itinerary path
+        L.polyline(coords, {
+          color,
+          weight: 4,
+          opacity: 0.95,
+          dashArray: '8 8',
+          lineCap: 'round',
+          lineJoin: 'round',
+        })
+          .bindTooltip(`🧭 ${plan.title}`, { sticky: true })
+          .addTo(planLayerGroup);
+      }
+
+      plan.steps.forEach((step, idx) => {
+        if (!Array.isArray(step.coords) || step.coords.length !== 2) return;
+        const stepNum = step.order ?? idx + 1;
+        const marker = L.marker(step.coords, {
+          icon: L.divIcon({
+            className: '',
+            html: `<div class="plan-step-marker" style="width:32px;height:32px;background:${color};">${escapeHtml(stepNum)}</div>`,
+            iconSize: [32, 32],
+            iconAnchor: [16, 16],
+          }),
+          zIndexOffset: 600 + idx,
+        });
+
+        const timeLabel = step.endTime
+          ? `${step.time || ''} – ${step.endTime}`
+          : step.time || '';
+        const spotBtn = step.spotId
+          ? `<button onclick="openSpotModal('${escapeHtml(step.spotId)}')" class="mt-2 w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-1.5 px-3 rounded-lg transition">View Spot Guide 🎬</button>`
+          : '';
+
+        marker.bindPopup(`
+          <div class="p-3">
+            <div class="flex items-center gap-1.5 mb-1">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold text-white" style="background:${color};">Step ${escapeHtml(stepNum)}</span>
+              ${timeLabel ? `<span class="text-[11px] font-mono font-bold text-indigo-700">${escapeHtml(timeLabel)}</span>` : ''}
+            </div>
+            <p class="font-extrabold text-sm text-slate-800 leading-tight">${escapeHtml(step.emoji || '📍')} ${escapeHtml(step.title)}</p>
+            ${step.note ? `<p class="text-xs text-slate-600 mt-1 leading-snug">${escapeHtml(step.note)}</p>` : ''}
+            ${step.transitNote ? `<p class="text-[11px] text-slate-500 mt-1.5">🚶 ${escapeHtml(step.transitNote)}</p>` : ''}
+            ${spotBtn}
+          </div>
+        `);
+
+        marker.addTo(planLayerGroup);
+        planMarkersByIdx[idx] = marker;
+      });
+    }
+
+    function fitMapToActivePlan() {
+      const plan = getActivePlan();
+      if (!plan || !map) return;
+      const pts = (plan.steps || [])
+        .map((s) => s.coords)
+        .filter((c) => Array.isArray(c) && c.length === 2);
+      if (pts.length >= 2) {
+        map.fitBounds(L.latLngBounds(pts), { padding: [55, 55], maxZoom: 16 });
+      } else if (pts.length === 1) {
+        map.flyTo(pts[0], 16, { duration: 0.7 });
+      }
+    }
+
+    function togglePlanLayer(forceShow, silent = false) {
+      const plan = getActivePlan();
+      if (!plan || !planLayerGroup || !map) return;
+
+      planVisible = typeof forceShow === 'boolean' ? forceShow : !planVisible;
+      if (planVisible) {
+        renderPlanMapOverlay();
+        planLayerGroup.addTo(map);
+        fitMapToActivePlan();
+        if (!silent) showToast('🧭', `Showing plan: ${plan.title}`);
+      } else {
+        map.removeLayer(planLayerGroup);
+        if (!silent) showToast('🧭', 'Plan overlay hidden');
+      }
+      updatePlanToggleButtons();
+    }
+
+    function focusPlanStepOnMap(stepIdx) {
+      const plan = getActivePlan();
+      if (!plan || !plan.steps || !plan.steps[stepIdx]) return;
+      const step = plan.steps[stepIdx];
+      if (!Array.isArray(step.coords) || step.coords.length !== 2) return;
+
+      if (!planVisible) {
+        planVisible = true;
+        renderPlanMapOverlay();
+        planLayerGroup.addTo(map);
+        updatePlanToggleButtons();
+      }
+
+      if (window.innerWidth < 768 && !isMobileMapVisible) {
+        toggleMobileView();
+      }
+
+      const marker = planMarkersByIdx[stepIdx];
+      map.once('moveend', () => {
+        if (marker) marker.openPopup();
+      });
+      map.flyTo(step.coords, 16, { duration: 0.7 });
+    }
+
+    // =========================================================================
     // BOOTSTRAP APPLICATION
     // =========================================================================
     window.addEventListener('keydown', (e) => {
@@ -2965,6 +3504,7 @@
       applyBrandingAndStaticUI();
       initMap();
       renderSpotList();
+      renderPlansPanel();
       renderRouteDetails();
       renderVideoGallery();
       renderPassport();
