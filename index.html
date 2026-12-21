@@ -2353,15 +2353,18 @@
         {
           "id": "taipa-lunch-walk-dinner-coffee",
           "title": "Taipa Lunch, Scenic Walk & Dinner + Coffee",
-          "summary": "Authentic Taipa oyster noodles for lunch, a scenic lakeside walk through Taipa Houses & Carmo Gardens, traditional claypot coffee, and Michelin Portuguese dinner.",
+          "summary": "Authentic Taipa oyster noodles for lunch, a scenic lakeside walk through Taipa Houses & Carmo Gardens, traditional claypot coffee, and Michelin Portuguese dinner — connected along real Old Taipa footpaths.",
           "dayOfWeek": "Sun",
           "createdAt": "2026-12-20",
           "createdBy": "AI Concierge MCP",
           "color": "#4F46E5",
+          "totalWalkMeters": 2124,
+          "totalWalkMinutes": 28,
+          "walkingEncodedPath": "ivffC{r`tTXYF??Q@qA?Ye@m@z@{@DD@B@@@?@@@@@@B?@?@@@?B?@?@A??B?@?@A@A@?@A@A@A@A?C@A?A@A?CBYDUbA?@Y?Q?a@Fq@@CpA{DFKDIHIHIPGDAAe@PCLGLKFOBQAS\\CD?Cc@@M@OMMCM@QCAfBiFDQNc@BERq@BGDIBGDGDGFEFEDE^QFEFCBA?I?K?K|@e@y@}AIOEIJMfAsABAOONQxAcBq@q@n@eAX]HKIWBENKu@yAt@xAOJCDHVIJY\\o@dAp@p@yAbBOPNNC@gArAKLDHHNx@|A}@d@?H?I|@e@LTBE`@k@ZOFP\\MJE?@b@GHALC^EDPJN",
           "outboundShuttle": {
             "routeId": "T1",
             "departureTime": "11:30",
-            "note": "Catch T1 from One Oasis (11:30) to Central da Taipa Park (T5) or Supreme Flower City (T6)."
+            "note": "Catch T1 from One Oasis (11:30) to Supreme Flower City (T6) — an 8-min walk (580 m) to Step 1."
           },
           "returnShuttle": {
             "routeId": "C1",
@@ -2382,7 +2385,7 @@
                 113.54946
               ],
               "note": "Order 肉碎蠔仔米粉 + 雙丸貴刁 with house-pickled 酸辣辣椒圈.",
-              "transitNote": "6-min walk west from T6 Supreme Flower City."
+              "transitNote": "8-min walk (580 m) west from T6 Supreme Flower City."
             },
             {
               "order": 2,
@@ -2397,7 +2400,7 @@
                 113.55973
               ],
               "note": "Stroll past the mint-green Portuguese villas overlooking the wetland boardwalk and Cotai skyline, then wander down to Rua do Cunha.",
-              "transitNote": "12-min shaded walk south-east from Nam San Garden."
+              "transitNote": "19-min walk (1.4 km) from Step 1 via Av. Olímpica, Rua da Ponte Negra & Largo do Carmo."
             },
             {
               "order": 3,
@@ -2412,7 +2415,7 @@
                 113.55631
               ],
               "note": "Order Claypot Charcoal Coffee (瓦煲炭燒咖啡) & thick scrambled egg toast.",
-              "transitNote": "4-min stroll from Taipa Houses to Largo dos Bombeiros."
+              "transitNote": "6-min walk (484 m) from Step 2 via Largo do Carmo & Travessa Lou Fu."
             },
             {
               "order": 4,
@@ -2427,7 +2430,7 @@
                 113.55669
               ],
               "note": "Classic Macanese-Portuguese dinner: Bacalhau à Brás, flambéed chouriço, and seafood rice.",
-              "transitNote": "2-min cobblestone walk in Old Taipa Village."
+              "transitNote": "3-min cobblestone walk (221 m) from Step 3 via Largo Sanches Miranda & Rua dos Clérigos."
             }
           ]
         }
@@ -4503,14 +4506,74 @@
       const step = plan.steps[stepIdx];
       if (!Array.isArray(step.coords) || step.coords.length !== 2) return;
       const linkedSpot = step.spotId ? APP_CONFIG.spots.find((s) => s.id === step.spotId) : null;
-      startWalkingNavigation({
-        id: `plan:${plan.id}:${stepIdx}`,
-        name: step.title,
-        cn: linkedSpot?.cn || '',
-        emoji: step.emoji || '📍',
-        coords: step.coords,
-        preferredRouteId: linkedSpot?.busRoute || plan.outboundShuttle?.routeId || null,
-      });
+      const prevStep = stepIdx > 0 ? plan.steps[stepIdx - 1] : null;
+      const prevNum = prevStep ? (prevStep.order ?? stepIdx) : null;
+      const prevOrigin =
+        prevStep && Array.isArray(prevStep.coords) && prevStep.coords.length === 2
+          ? {
+              coords: prevStep.coords,
+              shortLabel: `Step ${prevNum}`,
+              label: `Step ${prevNum} · ${prevStep.title}`,
+            }
+          : null;
+
+      if (!planVisible) {
+        togglePlanLayer(true, true);
+      }
+
+      startWalkingNavigation(
+        {
+          id: `plan:${plan.id}:${stepIdx}`,
+          name: step.title,
+          cn: linkedSpot?.cn || '',
+          emoji: step.emoji || '📍',
+          coords: step.coords,
+          preferredRouteId: linkedSpot?.busRoute || plan.outboundShuttle?.routeId || null,
+          prevOrigin,
+        },
+        gpsActive && userCoords ? 'gps' : prevOrigin ? 'prev-step' : 'nearest-stop'
+      );
+    }
+
+    function startWalkFullPlan() {
+      const plan = getActivePlan();
+      if (!plan || !Array.isArray(plan.steps) || !plan.steps.length) return;
+      const validSteps = plan.steps.filter((s) => Array.isArray(s.coords) && s.coords.length === 2);
+      if (validSteps.length < 2) {
+        if (validSteps.length === 1) startWalkToPlanStep(0);
+        return;
+      }
+
+      if (!planVisible) {
+        togglePlanLayer(true, true);
+      }
+
+      const first = validSteps[0];
+      const firstNum = first.order ?? 1;
+      const last = validSteps[validSteps.length - 1];
+      const waypoints = validSteps.slice(1).map((s, i) => ({
+        coords: s.coords,
+        label: `Step ${s.order ?? i + 2}: ${s.title}`,
+      }));
+
+      startWalkingNavigation(
+        {
+          id: `plan-full:${plan.id}`,
+          name: `${plan.title} (${validSteps.length} stops)`,
+          cn: '',
+          emoji: '🧭',
+          coords: last.coords,
+          preferredRouteId: plan.outboundShuttle?.routeId || null,
+          waypoints,
+          prevOrigin: {
+            coords: first.coords,
+            shortLabel: `Step ${firstNum}`,
+            label: `Step ${firstNum} · ${first.title}`,
+          },
+          isFullPlan: true,
+        },
+        gpsActive && userCoords ? 'gps' : 'prev-step'
+      );
     }
 
     function findNearestShuttleStopForWalk(targetCoords, preferredRouteId, excludeKey) {
@@ -4551,6 +4614,15 @@
         };
       }
 
+      if (mode === 'prev-step' && target.prevOrigin && Array.isArray(target.prevOrigin.coords)) {
+        return {
+          mode: 'prev-step',
+          coords: target.prevOrigin.coords,
+          label: target.prevOrigin.label,
+          awaitingGps: false,
+        };
+      }
+
       if (mode === 'hub') {
         return {
           mode: 'hub',
@@ -4560,7 +4632,8 @@
         };
       }
 
-      const nearestStop = findNearestShuttleStopForWalk(target.coords, target.preferredRouteId, target.excludeStopCode);
+      const refCoords = target.isFullPlan && target.prevOrigin ? target.prevOrigin.coords : target.coords;
+      const nearestStop = findNearestShuttleStopForWalk(refCoords, target.preferredRouteId, target.excludeStopCode);
       if (nearestStop) {
         return {
           mode: 'nearest-stop',
@@ -4688,8 +4761,15 @@
       };
     }
 
-    async function fetchWalkingRoute(fromCoords, toCoords, targetName) {
-      const coordParam = `${fromCoords[1]},${fromCoords[0]};${toCoords[1]},${toCoords[0]}`;
+    async function fetchWalkingRoute(fromCoords, toCoords, targetName, extraWaypoints = null) {
+      const hasWaypoints = Array.isArray(extraWaypoints) && extraWaypoints.length > 0;
+      const allPoints = hasWaypoints
+        ? [fromCoords, ...extraWaypoints.map((w) => w.coords)]
+        : [fromCoords, toCoords];
+      const legLabels = hasWaypoints
+        ? extraWaypoints.map((w) => w.label)
+        : [targetName];
+      const coordParam = allPoints.map((c) => `${c[1]},${c[0]}`).join(';');
       const endpoints = [
         {
           name: 'OSM Footpath Router',
@@ -4721,24 +4801,36 @@
             ? Math.max(60, Math.round(route.duration))
             : Math.max(60, Math.round(distanceMeters / 1.25));
 
-          const rawSteps = (route.legs && route.legs[0] && route.legs[0].steps) || [];
-          const steps = rawSteps.map((s, idx) => {
-            const loc = s.maneuver && Array.isArray(s.maneuver.location)
-              ? [s.maneuver.location[1], s.maneuver.location[0]]
-              : routeCoords[Math.min(idx, routeCoords.length - 1)];
-            const segCoords = s.geometry && Array.isArray(s.geometry.coordinates)
-              ? s.geometry.coordinates.map(([lng, lat]) => [lat, lng])
-              : [loc];
-            const formatted = formatWalkManeuver(s, idx, rawSteps.length, targetName);
-            return {
-              icon: formatted.icon,
-              instruction: formatted.text,
-              street: s.name || '',
-              distance: s.distance || 0,
-              coords: loc,
-              segmentCoords: segCoords,
-              bearingAfter: s.maneuver?.bearing_after ?? null,
-            };
+          const legs = Array.isArray(route.legs) ? route.legs : [];
+          const steps = [];
+          legs.forEach((leg, legIdx) => {
+            const rawSteps = Array.isArray(leg.steps) ? leg.steps : [];
+            const legDestLabel = legLabels[legIdx] || targetName;
+            const isFinalLeg = legIdx === legs.length - 1;
+            rawSteps.forEach((s, idx) => {
+              const loc = s.maneuver && Array.isArray(s.maneuver.location)
+                ? [s.maneuver.location[1], s.maneuver.location[0]]
+                : routeCoords[Math.min(idx, routeCoords.length - 1)];
+              const segCoords = s.geometry && Array.isArray(s.geometry.coordinates)
+                ? s.geometry.coordinates.map(([lng, lat]) => [lat, lng])
+                : [loc];
+              const isLegEnd = idx === rawSteps.length - 1 || s.maneuver?.type === 'arrive';
+              let formatted;
+              if (isLegEnd && !isFinalLeg) {
+                formatted = { icon: '📍', text: `Reach ${legDestLabel}` };
+              } else {
+                formatted = formatWalkManeuver(s, idx, rawSteps.length, legDestLabel);
+              }
+              steps.push({
+                icon: formatted.icon,
+                instruction: formatted.text,
+                street: s.name || '',
+                distance: s.distance || 0,
+                coords: loc,
+                segmentCoords: segCoords,
+                bearingAfter: s.maneuver?.bearing_after ?? null,
+              });
+            });
           });
 
           return {
@@ -4754,33 +4846,40 @@
       }
 
       // Offline / fallback direct compass walk guide
-      const directDist = haversineMeters(fromCoords[0], fromCoords[1], toCoords[0], toCoords[1]);
-      const bearing = computeBearingDeg(fromCoords, toCoords);
-      const cardinal = compassCardinal(bearing);
+      let totalDist = 0;
+      const fallbackSteps = [];
+      for (let i = 0; i < allPoints.length - 1; i++) {
+        const a = allPoints[i];
+        const b = allPoints[i + 1];
+        const d = haversineMeters(a[0], a[1], b[0], b[1]);
+        totalDist += d;
+        const bearing = computeBearingDeg(a, b);
+        const cardinal = compassCardinal(bearing);
+        const destLabel = legLabels[i] || targetName;
+        fallbackSteps.push({
+          icon: '🧭',
+          instruction: `Walk ${cardinal} (${Math.round(bearing)}°) toward ${destLabel}`,
+          street: 'Direct compass guide (street router offline)',
+          distance: d,
+          coords: a,
+          segmentCoords: [a, b],
+          bearingAfter: bearing,
+        });
+        fallbackSteps.push({
+          icon: i === allPoints.length - 2 ? '🏁' : '📍',
+          instruction: i === allPoints.length - 2 ? `Arrive at ${destLabel}` : `Reach ${destLabel}`,
+          street: '',
+          distance: 0,
+          coords: b,
+          segmentCoords: [b],
+          bearingAfter: null,
+        });
+      }
       return {
-        routeCoords: [fromCoords, toCoords],
-        distanceMeters: directDist,
-        durationSec: Math.max(60, Math.round(directDist / 1.25)),
-        steps: [
-          {
-            icon: '🧭',
-            instruction: `Walk ${cardinal} (${Math.round(bearing)}°) toward ${targetName}`,
-            street: 'Direct compass guide (street router offline)',
-            distance: directDist,
-            coords: fromCoords,
-            segmentCoords: [fromCoords, toCoords],
-            bearingAfter: bearing,
-          },
-          {
-            icon: '🏁',
-            instruction: `Arrive at ${targetName}`,
-            street: '',
-            distance: 0,
-            coords: toCoords,
-            segmentCoords: [toCoords],
-            bearingAfter: null,
-          },
-        ],
+        routeCoords: allPoints,
+        distanceMeters: totalDist,
+        durationSec: Math.max(60, Math.round(totalDist / 1.25)),
+        steps: fallbackSteps,
         provider: 'Direct Compass Guide',
       };
     }
@@ -4790,10 +4889,24 @@
       const reqTargetId = walkNavState.target.id;
       const reqOriginMode = walkNavState.originMode;
 
+      let extraWaypoints = null;
+      if (walkNavState.target.isFullPlan && Array.isArray(walkNavState.target.waypoints)) {
+        // When starting from GPS or Near Stop, walk to Step 1 first, then follow all remaining stops!
+        if (walkNavState.originMode !== 'prev-step' && walkNavState.target.prevOrigin) {
+          extraWaypoints = [
+            { coords: walkNavState.target.prevOrigin.coords, label: walkNavState.target.prevOrigin.label },
+            ...walkNavState.target.waypoints,
+          ];
+        } else {
+          extraWaypoints = walkNavState.target.waypoints;
+        }
+      }
+
       const result = await fetchWalkingRoute(
         walkNavState.originCoords,
         walkNavState.target.coords,
-        walkNavState.target.name
+        walkNavState.target.name,
+        extraWaypoints
       );
 
       // Ignore stale async response if user closed or changed destination
@@ -5101,8 +5214,12 @@
 
             <div class="grid grid-cols-3 gap-1">
               <button onclick="setWalkOriginMode('gps')" class="text-[10px] font-extrabold py-1 px-1.5 rounded-lg border transition ${originBtnCls('gps')}">📡 My GPS</button>
+              ${
+                target.prevOrigin
+                  ? `<button onclick="setWalkOriginMode('prev-step')" class="text-[10px] font-extrabold py-1 px-1.5 rounded-lg border transition ${originBtnCls('prev-step')}">📍 ${escapeHtml(target.prevOrigin.shortLabel || 'Prev Step')}</button>`
+                  : `<button onclick="setWalkOriginMode('hub')" class="text-[10px] font-extrabold py-1 px-1.5 rounded-lg border transition ${originBtnCls('hub')}">🏠 One Oasis</button>`
+              }
               <button onclick="setWalkOriginMode('nearest-stop')" class="text-[10px] font-extrabold py-1 px-1.5 rounded-lg border transition ${originBtnCls('nearest-stop')}">🚌 Near Stop</button>
-              <button onclick="setWalkOriginMode('hub')" class="text-[10px] font-extrabold py-1 px-1.5 rounded-lg border transition ${originBtnCls('hub')}">🏠 One Oasis</button>
             </div>
             <p class="text-[10px] text-slate-500 truncate">From: <strong class="text-slate-700">${escapeHtml(originLabel)}</strong></p>
 
@@ -5432,7 +5549,7 @@
                       onclick="startWalkToPlanStep(${idx})"
                       class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition"
                     >
-                      <i class="fa-solid fa-person-walking mr-1"></i>Walk
+                      <i class="fa-solid fa-person-walking mr-1"></i>${idx > 0 ? `Walk from Step ${activePlan.steps[idx - 1]?.order ?? idx}` : 'Walk to Step 1'}
                     </button>
                     ${
                       linkedSpot
@@ -5476,6 +5593,11 @@
         `
         : '';
 
+      const walkMeta = getPlanWalkingMetrics(activePlan);
+      const walkSummaryBadge = walkMeta
+        ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-extrabold">🚶 ${formatDistance(walkMeta.distanceMeters)} · ~${walkMeta.durationMinutes} min walk</span>`
+        : '';
+
       if (detailsEl) {
         detailsEl.innerHTML = `
           <div class="bg-white rounded-2xl p-3.5 border-2 shadow-sm" style="border-color:${planColor}33;">
@@ -5502,6 +5624,15 @@
                 ? `<p class="text-xs text-slate-600 mt-1 leading-relaxed">${escapeHtml(activePlan.summary)}</p>`
                 : ''
             }
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 pt-2.5 border-t border-slate-100">
+              ${walkSummaryBadge || '<span class="text-[10px] font-bold text-emerald-700">🚶 Pedestrian street walking route</span>'}
+              <button
+                onclick="startWalkFullPlan()"
+                class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-xl shadow-sm transition flex items-center gap-1.5"
+              >
+                <i class="fa-solid fa-person-walking"></i> Walk Full Plan
+              </button>
+            </div>
           </div>
           ${outboundHtml}
           <div class="space-y-2.5">${stepsHtml}</div>
@@ -5510,6 +5641,85 @@
       }
 
       updatePlanToggleButtons();
+    }
+
+    const planWalkPathCache = {};
+
+    function getPlanWalkCacheKey(plan) {
+      const coords = (plan?.steps || [])
+        .map((s) => s.coords)
+        .filter((c) => Array.isArray(c) && c.length === 2);
+      return `${plan?.id || 'plan'}|${coords.map((c) => `${c[0].toFixed(5)},${c[1].toFixed(5)}`).join(';')}`;
+    }
+
+    function getPlanWalkingMetrics(plan) {
+      if (!plan) return null;
+      const cacheKey = getPlanWalkCacheKey(plan);
+      const cached = planWalkPathCache[cacheKey];
+      if (cached && cached.distanceMeters > 0) {
+        return {
+          distanceMeters: cached.distanceMeters,
+          durationMinutes: cached.durationMinutes,
+        };
+      }
+      if (typeof plan.totalWalkMeters === 'number' && plan.totalWalkMeters > 0) {
+        return {
+          distanceMeters: plan.totalWalkMeters,
+          durationMinutes: plan.totalWalkMinutes || Math.max(1, Math.round(plan.totalWalkMeters / 75)),
+        };
+      }
+      return null;
+    }
+
+    async function fetchPlanWalkingPath(plan, cacheKey) {
+      if (!plan || planWalkPathCache[cacheKey]?.fetching) return;
+      const stepCoords = (plan.steps || [])
+        .map((s) => s.coords)
+        .filter((c) => Array.isArray(c) && c.length === 2);
+      if (stepCoords.length < 2) return;
+
+      planWalkPathCache[cacheKey] = { fetching: true };
+      const coordParam = stepCoords.map((c) => `${c[1]},${c[0]}`).join(';');
+      const endpoints = [
+        {
+          url: `https://routing.openstreetmap.de/routed-foot/route/v1/foot/${coordParam}?overview=full&geometries=geojson`,
+          trustDuration: true,
+        },
+        {
+          url: `https://router.project-osrm.org/route/v1/foot/${coordParam}?overview=full&geometries=geojson`,
+          trustDuration: false,
+        },
+      ];
+
+      for (const ep of endpoints) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
+        try {
+          const res = await fetch(ep.url, { signal: controller.signal });
+          clearTimeout(timeoutId);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const route = data && data.routes && data.routes[0];
+          if (!route || !route.geometry || !Array.isArray(route.geometry.coordinates)) continue;
+          const coords = route.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+          const distanceMeters = route.distance || 0;
+          const durationSec = ep.trustDuration && route.duration > 0 ? route.duration : distanceMeters / 1.25;
+          planWalkPathCache[cacheKey] = {
+            fetching: false,
+            coords,
+            distanceMeters,
+            durationMinutes: Math.max(1, Math.round(durationSec / 60)),
+          };
+          if (getActivePlan()?.id === plan.id) {
+            renderPlanMapOverlay();
+            renderPlansPanel();
+          }
+          return;
+        } catch (err) {
+          clearTimeout(timeoutId);
+        }
+      }
+      planWalkPathCache[cacheKey] = { fetching: false, coords: null };
     }
 
     function selectPlan(planId) {
@@ -5530,36 +5740,53 @@
       if (!plan || !Array.isArray(plan.steps) || !plan.steps.length) return;
 
       const color = plan.color || '#4F46E5';
-      const coords = plan.steps
+      const stepCoords = plan.steps
         .map((s) => s.coords)
         .filter((c) => Array.isArray(c) && c.length === 2);
 
-      if (coords.length >= 2) {
+      if (stepCoords.length >= 2) {
+        const cacheKey = getPlanWalkCacheKey(plan);
+        let walkCoords = null;
+        if (plan.walkingEncodedPath) {
+          walkCoords = decodePolyline(plan.walkingEncodedPath);
+        } else if (planWalkPathCache[cacheKey]?.coords) {
+          walkCoords = planWalkPathCache[cacheKey].coords;
+        } else {
+          fetchPlanWalkingPath(plan, cacheKey);
+        }
+
+        const drawCoords = walkCoords && walkCoords.length >= 2 ? walkCoords : stepCoords;
+        const walkMeta = getPlanWalkingMetrics(plan);
+        const tooltipLabel = walkMeta
+          ? `🚶 ${plan.title} · ${formatDistance(walkMeta.distanceMeters)} (~${walkMeta.durationMinutes} min walk)`
+          : `🚶 ${plan.title} (walking path)`;
+
         // White underlay for high contrast
-        L.polyline(coords, {
+        L.polyline(drawCoords, {
           color: '#ffffff',
-          weight: 7,
-          opacity: 0.9,
+          weight: 8,
+          opacity: 0.92,
           lineCap: 'round',
           lineJoin: 'round',
         }).addTo(planLayerGroup);
 
-        // Dashed itinerary path
-        L.polyline(coords, {
+        // Dashed street-level walking itinerary path
+        L.polyline(drawCoords, {
           color,
-          weight: 4,
+          weight: 4.5,
           opacity: 0.95,
-          dashArray: '8 8',
+          dashArray: walkCoords ? '7 7' : '3 9',
           lineCap: 'round',
           lineJoin: 'round',
         })
-          .bindTooltip(`🧭 ${plan.title}`, { sticky: true })
+          .bindTooltip(tooltipLabel, { sticky: true })
           .addTo(planLayerGroup);
       }
 
       plan.steps.forEach((step, idx) => {
         if (!Array.isArray(step.coords) || step.coords.length !== 2) return;
         const stepNum = step.order ?? idx + 1;
+        const prevStepNum = idx > 0 ? (plan.steps[idx - 1]?.order ?? idx) : null;
         const marker = L.marker(step.coords, {
           icon: L.divIcon({
             className: '',
@@ -5576,6 +5803,7 @@
         const spotBtn = step.spotId
           ? `<button onclick="openSpotModal('${escapeHtml(step.spotId)}')" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-1.5 px-2.5 rounded-lg transition">Guide 🎬</button>`
           : '';
+        const walkLabel = prevStepNum ? `Walk from Step ${prevStepNum}` : 'Walk to Step 1';
 
         marker.bindPopup(`
           <div class="p-3">
@@ -5587,7 +5815,7 @@
             ${step.note ? `<p class="text-xs text-slate-600 mt-1 leading-snug">${escapeHtml(step.note)}</p>` : ''}
             ${step.transitNote ? `<p class="text-[11px] text-slate-500 mt-1.5">🚶 ${escapeHtml(step.transitNote)}</p>` : ''}
             <div class="mt-2 flex items-center gap-1.5">
-              <button onclick="startWalkToPlanStep(${idx})" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-1.5 px-2.5 rounded-lg transition flex items-center justify-center gap-1"><i class="fa-solid fa-person-walking"></i> Walk Here</button>
+              <button onclick="startWalkToPlanStep(${idx})" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-1.5 px-2.5 rounded-lg transition flex items-center justify-center gap-1"><i class="fa-solid fa-person-walking"></i> ${escapeHtml(walkLabel)}</button>
               ${spotBtn}
             </div>
           </div>
