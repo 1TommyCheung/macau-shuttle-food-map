@@ -151,8 +151,67 @@
       transform: scale(1.22);
     }
 
-    /* Live GPS Pulsing Blue Dot */
+    /* Fun Casino Chip Markers */
+    .casino-marker-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .casino-chip {
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      line-height: 1;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.35), inset 0 0 0 2px rgba(253, 224, 71, 0.72);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+    .casino-marker-wrap:hover .casino-chip {
+      transform: scale(1.22) rotate(-6deg);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.42), inset 0 0 0 2px #fde047;
+    }
+    .casino-label {
+      margin-top: 2px;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.86);
+      color: #fef08a;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+    }
+
+    /* Live GPS Pulsing Blue Dot + Rotating Compass Heading Cone */
+    .gps-marker-wrap {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .gps-heading-cone {
+      position: absolute;
+      inset: 0;
+      width: 68px;
+      height: 68px;
+      transform-origin: 50% 50%;
+      transition: transform 0.18s linear, opacity 0.25s ease;
+      pointer-events: none;
+    }
     .gps-dot {
+      position: relative;
+      z-index: 2;
       width: 18px;
       height: 18px;
       border-radius: 9999px;
@@ -160,6 +219,7 @@
       border: 3px solid #ffffff;
       box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.55);
       animation: gpsPulse 2s infinite;
+      pointer-events: auto;
     }
     @keyframes gpsPulse {
       0% {
@@ -171,6 +231,34 @@
       100% {
         box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
       }
+    }
+
+    /* Walking Navigation Markers */
+    .walk-pin-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      border: 3px solid #ffffff;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.45);
+    }
+    .walk-turn-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #10b981;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.32);
+    }
+    .walk-turn-dot.active {
+      width: 22px;
+      height: 22px;
+      background: #059669;
+      border: 3px solid #fef08a;
+      box-shadow: 0 0 0 7px rgba(16, 185, 129, 0.38);
     }
 
     /* Leaflet popup refinement */
@@ -501,23 +589,31 @@
       <!-- FLOATING LIVE GPS NEARBY HUD (Shown when GPS is active) -->
       <div
         id="gpsHud"
-        class="hidden absolute bottom-5 left-14 z-[400] max-w-[260px] bg-slate-900/92 backdrop-blur-md text-white rounded-2xl p-3 shadow-xl border border-white/15 space-y-1.5"
+        class="hidden absolute bottom-5 left-14 z-[400] max-w-[275px] bg-slate-900/92 backdrop-blur-md text-white rounded-2xl p-3 shadow-xl border border-white/15 space-y-1.5"
       >
         <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
             <span class="w-2 h-2 rounded-full bg-blue-400 animate-ping"></span>
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-blue-300">GPS Live</span>
             <span id="gpsAccuracyBadge" class="text-[10px] font-mono text-slate-300"></span>
+            <span id="gpsHeadingBadge" class="text-[10px] font-bold text-emerald-300 bg-emerald-500/20 px-1.5 py-0.5 rounded-md hidden"></span>
           </div>
           <button
             onclick="recenterGps()"
-            class="text-[10px] font-bold bg-blue-600 hover:bg-blue-500 text-white px-2 py-0.5 rounded-lg transition"
+            class="text-[10px] font-bold bg-blue-600 hover:bg-blue-500 text-white px-2 py-0.5 rounded-lg transition shrink-0"
           >
             Center
           </button>
         </div>
         <div id="gpsNearestStop" class="text-[11px] text-slate-200 leading-snug">Locating nearest shuttle stop...</div>
         <div id="gpsNearestSpot" class="text-[11px] text-amber-300 leading-snug">Locating nearest spot...</div>
+      </div>
+
+      <!-- FLOATING WALKING-ONLY TURN-BY-TURN NAVIGATION GUIDE -->
+      <div
+        id="walkNavPanel"
+        class="hidden absolute top-16 left-3 z-[450] w-[calc(100%-24px)] max-w-[320px] max-h-[calc(100%-205px)] bg-white/97 backdrop-blur-md rounded-2xl shadow-2xl border-2 border-emerald-500/70 flex flex-col overflow-hidden"
+      >
       </div>
     </section>
   </main>
@@ -562,8 +658,15 @@
           <button
             id="modalStampBtn"
             onclick="toggleStampFromModal()"
-            class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition shadow-sm"
+            class="flex-1 min-w-[150px] py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition shadow-sm"
           >
+          </button>
+          <button
+            id="modalWalkBtn"
+            class="py-2.5 px-4 rounded-xl font-extrabold text-xs bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5 transition shadow-sm"
+          >
+            <i class="fa-solid fa-person-walking"></i>
+            <span>Walk Here</span>
           </button>
           <button
             id="modalShowBusBtn"
@@ -712,7 +815,8 @@
             "minPct": 80,
             "title": "Grand Macanese Gourmet 👑"
           }
-        ]
+        ],
+        "casinosToggleLabel": "🎰 Casinos"
       },
       "map": {
         "defaultCenter": [
@@ -916,6 +1020,248 @@
                   113.5745
                 ]
               ]
+            }
+          ],
+          "casinos": [
+            {
+              "id": "venetian",
+              "name": "The Venetian Macao",
+              "shortName": "Venetian",
+              "cn": "澳門威尼斯人",
+              "emoji": "🛶",
+              "color": "#D97706",
+              "area": "Cotai Strip",
+              "busRoute": "C1",
+              "coords": [
+                22.14818,
+                113.56088
+              ],
+              "tagline": "Grand Canal gondolas, St. Mark's Square & mega resort."
+            },
+            {
+              "id": "parisian",
+              "name": "The Parisian Macao",
+              "shortName": "Parisian",
+              "cn": "澳門巴黎人",
+              "emoji": "🗼",
+              "color": "#BE123C",
+              "area": "Cotai Strip",
+              "busRoute": "C1",
+              "coords": [
+                22.14365,
+                113.56168
+              ],
+              "tagline": "Half-scale Eiffel Tower light show & French boulevards."
+            },
+            {
+              "id": "londoner",
+              "name": "The Londoner Macao",
+              "shortName": "Londoner",
+              "cn": "澳門倫敦人",
+              "emoji": "💂",
+              "color": "#1E3A8A",
+              "area": "Cotai Strip",
+              "busRoute": "C1",
+              "coords": [
+                22.14591,
+                113.5655
+              ],
+              "tagline": "Big Ben clock tower, red buses & Changing of the Guard."
+            },
+            {
+              "id": "studio-city",
+              "name": "Studio City",
+              "shortName": "Studio City",
+              "cn": "新濠影滙",
+              "emoji": "🎡",
+              "color": "#7C3AED",
+              "area": "Cotai Strip",
+              "busRoute": "C1",
+              "coords": [
+                22.1413,
+                113.56167
+              ],
+              "tagline": "Figure-8 Golden Reel Ferris wheel & Art Deco cinema resort."
+            },
+            {
+              "id": "galaxy",
+              "name": "Galaxy Macau",
+              "shortName": "Galaxy",
+              "cn": "澳門銀河",
+              "emoji": "👑",
+              "color": "#B45309",
+              "area": "Cotai Strip",
+              "busRoute": "C1",
+              "coords": [
+                22.14838,
+                113.55432
+              ],
+              "tagline": "Golden domes, Fortune Diamond show & Grand Resort Deck."
+            },
+            {
+              "id": "broadway",
+              "name": "Broadway Macau",
+              "shortName": "Broadway",
+              "cn": "澳門百老匯",
+              "emoji": "🎭",
+              "color": "#E11D48",
+              "area": "Cotai Strip",
+              "busRoute": "T1",
+              "coords": [
+                22.14568,
+                113.55184
+              ],
+              "tagline": "Open-air Broadway Food Street & live theater."
+            },
+            {
+              "id": "city-of-dreams",
+              "name": "City of Dreams",
+              "shortName": "COD",
+              "cn": "新濠天地",
+              "emoji": "🐉",
+              "color": "#0284C7",
+              "area": "Cotai Strip",
+              "busRoute": "C1",
+              "coords": [
+                22.14923,
+                113.56644
+              ],
+              "tagline": "House of Dancing Water & Zaha Hadid's Morpheus tower."
+            },
+            {
+              "id": "wynn-palace",
+              "name": "Wynn Palace",
+              "shortName": "Wynn Palace",
+              "cn": "永利皇宮",
+              "emoji": "🚡",
+              "color": "#059669",
+              "area": "Cotai Strip",
+              "busRoute": "C1",
+              "coords": [
+                22.14789,
+                113.57209
+              ],
+              "tagline": "Free Performance Lake SkyCab cable cars & giant floral art."
+            },
+            {
+              "id": "mgm-cotai",
+              "name": "MGM Cotai",
+              "shortName": "MGM Cotai",
+              "cn": "美獅美高梅",
+              "emoji": "🦁",
+              "color": "#C2410C",
+              "area": "Cotai Strip",
+              "busRoute": "C1",
+              "coords": [
+                22.1463,
+                113.56795
+              ],
+              "tagline": "Stacked jewelry-box towers & the Spectacle digital atrium."
+            },
+            {
+              "id": "grand-lisboa-palace",
+              "name": "Grand Lisboa Palace",
+              "shortName": "GLP",
+              "cn": "澳門上葡京",
+              "emoji": "🏰",
+              "color": "#0F766E",
+              "area": "Cotai Strip",
+              "busRoute": "C1",
+              "coords": [
+                22.14442,
+                113.57439
+              ],
+              "tagline": "East-meets-West grand palace, Jardim Secreto & Palazzo Versace."
+            },
+            {
+              "id": "grand-lisboa",
+              "name": "Grand Lisboa",
+              "shortName": "Grand Lisboa",
+              "cn": "新葡京",
+              "emoji": "🪷",
+              "color": "#CA8A04",
+              "area": "Macau Peninsula",
+              "busRoute": "M1",
+              "coords": [
+                22.19095,
+                113.54338
+              ],
+              "tagline": "Macau's unmistakable golden lotus skyline landmark."
+            },
+            {
+              "id": "wynn-macau",
+              "name": "Wynn Macau",
+              "shortName": "Wynn",
+              "cn": "永利澳門",
+              "emoji": "⛲",
+              "color": "#991B1B",
+              "area": "Macau Peninsula",
+              "busRoute": "M1",
+              "coords": [
+                22.18808,
+                113.5466
+              ],
+              "tagline": "Tree of Prosperity show, dancing fountain & M1 shuttle stop."
+            },
+            {
+              "id": "mgm-macau",
+              "name": "MGM Macau",
+              "shortName": "MGM",
+              "cn": "澳門美高梅",
+              "emoji": "🦁",
+              "color": "#92400E",
+              "area": "Macau Peninsula",
+              "busRoute": "M1",
+              "coords": [
+                22.18614,
+                113.54821
+              ],
+              "tagline": "Grande Praça European glass courtyard & central aquarium."
+            },
+            {
+              "id": "starworld",
+              "name": "StarWorld",
+              "shortName": "StarWorld",
+              "cn": "星際酒店",
+              "emoji": "⭐",
+              "color": "#4F46E5",
+              "area": "Macau Peninsula",
+              "busRoute": "M1",
+              "coords": [
+                22.18996,
+                113.54797
+              ],
+              "tagline": "Peninsula entertainment tower & acclaimed Cantonese dining."
+            },
+            {
+              "id": "sands-macau",
+              "name": "Sands Macao",
+              "shortName": "Sands",
+              "cn": "澳門金沙",
+              "emoji": "💎",
+              "color": "#0E7490",
+              "area": "Macau Peninsula",
+              "busRoute": "M1",
+              "coords": [
+                22.19156,
+                113.55483
+              ],
+              "tagline": "Macau's original Las Vegas-style casino near the Outer Harbour."
+            },
+            {
+              "id": "ponte-16",
+              "name": "Ponte 16",
+              "shortName": "Ponte 16",
+              "cn": "十六浦",
+              "emoji": "⚓",
+              "color": "#1D4ED8",
+              "area": "Macau Peninsula",
+              "busRoute": "M1",
+              "coords": [
+                22.1972,
+                113.53595
+              ],
+              "tagline": "Inner Harbour waterfront resort steps from historic Old Town."
             }
           ]
         }
@@ -2143,6 +2489,9 @@
 
     let spotLayerGroup = null;
     let spotsVisible = true;
+    let casinosLayerGroup = null;
+    let casinosVisible = true;
+    const casinoMarkersById = {};
     let landmarksLayerGroup = null;
     let landmarksVisible = true;
     let planLayerGroup = null;
@@ -2159,13 +2508,22 @@
     let busSimMarker = null;
     let busSimAnimFrame = null;
 
-    // Live GPS tracking state
+    // Live GPS tracking & directional compass state
     let gpsWatchId = null;
     let gpsActive = false;
     let gpsAutoFollow = true;
     let userGpsMarker = null;
     let userGpsAccuracyCircle = null;
     let userCoords = null;
+    let prevUserCoords = null;
+    let userHeading = null; // degrees 0-359 clockwise from true north
+    let userHeadingSource = null; // 'compass' | 'gps' | 'movement'
+    let compassActive = false;
+    let compassListenerBound = null;
+
+    // Walking-only turn-by-turn navigation state
+    let walkNavLayerGroup = null;
+    let walkNavState = null; // { target, originMode, originLabel, originCoords, route, steps, activeStepIdx, collapsed, loading, offRouteDist, lastRerouteAt, provider }
 
     // Passport reset confirmation state
     let resetConfirmPending = false;
@@ -2381,6 +2739,19 @@
         </button>`
           : '';
 
+      const casinosBtn =
+        ((APP_CONFIG.map.landmarks && APP_CONFIG.map.landmarks.casinos) || []).length > 0
+          ? `
+        <button
+          onclick="toggleCasinosLayer()"
+          id="mapToggle-CASINOS"
+          class="pointer-events-auto flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold shadow-md border-2 ${casinosVisible ? 'border-purple-600 bg-purple-600 text-white' : 'border-slate-300 bg-white/95 text-slate-600'} transition"
+          title="Toggle fun Macau casino icons"
+        >
+          ${escapeHtml(APP_CONFIG.ui.casinosToggleLabel || '🎰 Casinos')}
+        </button>`
+          : '';
+
       container.innerHTML = `
         ${routeButtons}
         <button
@@ -2390,6 +2761,7 @@
         >
           ${escapeHtml(APP_CONFIG.ui.spotsToggleLabel)}
         </button>
+        ${casinosBtn}
         ${planBtn}
         <button
           onclick="toggleLandmarksLayer()"
@@ -2429,7 +2801,7 @@
           onclick="toggleGpsTracking()"
           id="gpsToggleBtn"
           class="bg-white/95 hover:bg-white text-blue-700 font-extrabold text-[11px] px-3 py-2 rounded-xl shadow-md border-2 border-blue-200 flex items-center justify-center gap-1.5 transition"
-          title="Start or stop real-time GPS tracking"
+          title="Start or stop real-time GPS & compass heading"
         >
           <i class="fa-solid fa-location-crosshairs"></i>
           <span id="gpsBtnText">Live GPS</span>
@@ -2452,6 +2824,7 @@
       applyMapStyle(0);
 
       buildLandmarksOverlay();
+      buildCasinosOverlay();
 
       // Build all shuttle routes: use pre-baked polyline immediately if available, else cache/OSRM fallback
       APP_CONFIG.routes.forEach((route) => {
@@ -2470,6 +2843,8 @@
 
       planLayerGroup = L.layerGroup();
       renderPlanMapOverlay();
+
+      walkNavLayerGroup = L.layerGroup().addTo(map);
 
       map.on('dragstart', () => {
         if (gpsActive) gpsAutoFollow = false;
@@ -2573,6 +2948,98 @@
       }
     }
 
+    function buildCasinosOverlay() {
+      if (casinosLayerGroup && map) {
+        map.removeLayer(casinosLayerGroup);
+      }
+      casinosLayerGroup = L.layerGroup();
+      Object.keys(casinoMarkersById).forEach((k) => delete casinoMarkersById[k]);
+
+      const casinos = (APP_CONFIG.map.landmarks && APP_CONFIG.map.landmarks.casinos) || [];
+      casinos.forEach((c) => {
+        if (!Array.isArray(c.coords) || c.coords.length !== 2) return;
+        const color = c.color || '#7C3AED';
+        const marker = L.marker(c.coords, {
+          icon: L.divIcon({
+            className: '',
+            html: `
+              <div class="casino-marker-wrap" title="${escapeHtml(c.name)}">
+                <div class="casino-chip" style="background:linear-gradient(135deg, ${color}, #0f172a);">${escapeHtml(c.emoji || '🎰')}</div>
+                <div class="casino-label">${escapeHtml(c.shortName || c.name)}</div>
+              </div>
+            `,
+            iconSize: [72, 52],
+            iconAnchor: [36, 17],
+          }),
+          zIndexOffset: 280,
+        });
+
+        const busRouteObj = c.busRoute && ROUTES_BY_ID[c.busRoute];
+        const busBadge = busRouteObj
+          ? `<span class="text-[10px] font-extrabold text-white px-2 py-0.5 rounded-full" style="background:${busRouteObj.color};">🚌 ${escapeHtml(busRouteObj.shortLabel)}</span>`
+          : '';
+        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${c.coords[0]},${c.coords[1]}`)}`;
+
+        marker.bindPopup(`
+          <div class="w-60 overflow-hidden">
+            <div class="px-3 py-2.5 text-white flex items-center gap-2.5" style="background:linear-gradient(135deg, ${color}, #0f172a);">
+              <span class="text-2xl leading-none drop-shadow">${escapeHtml(c.emoji || '🎰')}</span>
+              <div class="min-w-0">
+                <span class="text-[9px] font-extrabold uppercase tracking-wider text-amber-200 block">${escapeHtml(c.area || 'Macau Casino')}</span>
+                <h4 class="font-extrabold text-sm leading-tight truncate">${escapeHtml(c.name)}</h4>
+                ${c.cn ? `<p class="text-[11px] text-white/80 truncate">${escapeHtml(c.cn)}</p>` : ''}
+              </div>
+            </div>
+            <div class="p-3 space-y-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full">🎰 Casino &amp; Resort</span>
+                ${busBadge}
+              </div>
+              ${c.tagline ? `<p class="text-[11px] text-slate-600 leading-snug">${escapeHtml(c.tagline)}</p>` : ''}
+              <div class="flex items-center gap-1.5 pt-1">
+                <button
+                  onclick="startWalkToCasino('${escapeHtml(c.id)}')"
+                  class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs py-1.5 px-2.5 rounded-xl shadow-sm transition flex items-center justify-center gap-1"
+                >
+                  <i class="fa-solid fa-person-walking"></i> Walk Here
+                </button>
+                <a
+                  href="${mapsUrl}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs py-1.5 px-2.5 rounded-xl transition"
+                  title="Open in Google Maps"
+                >
+                  <i class="fa-solid fa-location-arrow"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        `);
+
+        casinoMarkersById[c.id] = marker;
+        marker.addTo(casinosLayerGroup);
+      });
+
+      if (casinosVisible && map) {
+        casinosLayerGroup.addTo(map);
+      }
+    }
+
+    function toggleCasinosLayer() {
+      casinosVisible = !casinosVisible;
+      const btn = document.getElementById('mapToggle-CASINOS');
+      if (casinosVisible) {
+        if (casinosLayerGroup) casinosLayerGroup.addTo(map);
+        if (btn) btn.className = 'pointer-events-auto flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold shadow-md border-2 border-purple-600 bg-purple-600 text-white transition';
+        showToast('🎰', 'Macau casino icons shown');
+      } else {
+        if (casinosLayerGroup) map.removeLayer(casinosLayerGroup);
+        if (btn) btn.className = 'pointer-events-auto flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold shadow-md border-2 border-slate-300 bg-white/95 text-slate-600 transition';
+        showToast('🎰', 'Casino icons hidden');
+      }
+    }
+
     function buildRouteLayer(routeId, latLngs) {
       const route = ROUTES_BY_ID[routeId];
       if (!route) return;
@@ -2623,6 +3090,12 @@
             <p class="font-extrabold text-sm text-slate-800 leading-tight">${escapeHtml(stop.name)}</p>
             <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(stop.cn || '')}</p>
             ${stop.note ? `<p class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-1 rounded-lg mt-2">ℹ️ ${escapeHtml(stop.note)}</p>` : ''}
+            <button
+              onclick="startWalkToStop('${escapeHtml(routeId)}', '${escapeHtml(stop.code)}')"
+              class="mt-2.5 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs py-1.5 px-3 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5"
+            >
+              <i class="fa-solid fa-person-walking"></i> Walk to This Stop
+            </button>
           </div>
         `);
 
@@ -2759,12 +3232,20 @@
               </div>
               <h4 class="font-extrabold text-sm text-slate-800 leading-tight">${escapeHtml(spot.name)}</h4>
               <p class="text-[11px] text-slate-500 mb-2">${escapeHtml(spot.cn || '')}</p>
-              <button
-                onclick="openSpotModal('${escapeHtml(spot.id)}')"
-                class="w-full bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-xs py-1.5 rounded-xl shadow-sm transition"
-              >
-                View Guide &amp; Video 🎬
-              </button>
+              <div class="flex items-center gap-1.5">
+                <button
+                  onclick="startWalkToSpot('${escapeHtml(spot.id)}')"
+                  class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs py-1.5 px-2 rounded-xl shadow-sm transition flex items-center justify-center gap-1"
+                >
+                  <i class="fa-solid fa-person-walking"></i> Walk
+                </button>
+                <button
+                  onclick="openSpotModal('${escapeHtml(spot.id)}')"
+                  class="flex-1 bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-xs py-1.5 px-2 rounded-xl shadow-sm transition"
+                >
+                  Guide 🎬
+                </button>
+              </div>
             </div>
           </div>
         `);
@@ -2837,11 +3318,16 @@
               </div>
               <div class="px-3 py-2 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
                 <button onclick="focusSpotOnMap('${escapeHtml(spot.id)}')" class="text-[11px] font-bold text-brandPrimary hover:underline flex items-center gap-1">
-                  <i class="fa-solid fa-map-pin text-orange-500"></i> Pin on Map
+                  <i class="fa-solid fa-map-pin text-orange-500"></i> Pin
                 </button>
-                <button onclick="openSpotModal('${escapeHtml(spot.id)}')" class="text-[11px] font-bold bg-amber-400 hover:bg-amber-300 text-slate-900 px-3 py-1 rounded-lg shadow-sm transition">
-                  Details &amp; Video 🎬
-                </button>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="startWalkToSpot('${escapeHtml(spot.id)}')" class="text-[11px] font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg shadow-sm transition flex items-center gap-1">
+                    <i class="fa-solid fa-person-walking"></i> Walk
+                  </button>
+                  <button onclick="openSpotModal('${escapeHtml(spot.id)}')" class="text-[11px] font-bold bg-amber-400 hover:bg-amber-300 text-slate-900 px-2.5 py-1 rounded-lg shadow-sm transition">
+                    Details 🎬
+                  </button>
+                </div>
               </div>
             </article>
           `;
@@ -3355,6 +3841,14 @@
         videoSection.classList.add('hidden');
       }
 
+      const walkBtn = document.getElementById('modalWalkBtn');
+      if (walkBtn) {
+        walkBtn.onclick = () => {
+          closeSpotModal();
+          startWalkToSpot(spot.id);
+        };
+      }
+
       const showBusBtn = document.getElementById('modalShowBusBtn');
       if (spot.busRoute && ROUTES_BY_ID[spot.busRoute]) {
         showBusBtn.classList.remove('hidden');
@@ -3596,6 +4090,161 @@
       return `${(meters / 1000).toFixed(1)} km`;
     }
 
+    function computeBearingDeg(fromCoords, toCoords) {
+      const toRad = (d) => (d * Math.PI) / 180;
+      const toDeg = (r) => (r * 180) / Math.PI;
+      const lat1 = toRad(fromCoords[0]);
+      const lat2 = toRad(toCoords[0]);
+      const dLon = toRad(toCoords[1] - fromCoords[1]);
+      const y = Math.sin(dLon) * Math.cos(lat2);
+      const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+      return (toDeg(Math.atan2(y, x)) + 360) % 360;
+    }
+
+    function compassCardinal(deg) {
+      if (typeof deg !== 'number' || !Number.isFinite(deg)) return '';
+      const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+      return dirs[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+    }
+
+    function shortestAngleDelta(fromDeg, toDeg) {
+      return ((((toDeg - fromDeg) % 360) + 540) % 360) - 180;
+    }
+
+    function computeHeadingAlignment(currentHeading, targetBearing) {
+      if (typeof currentHeading !== 'number' || typeof targetBearing !== 'number') return null;
+      const delta = shortestAngleDelta(currentHeading, targetBearing);
+      const absDelta = Math.abs(delta);
+      if (absDelta <= 25) {
+        return {
+          icon: '⬆️',
+          label: 'Heading the right way!',
+          cls: 'bg-emerald-50 border-emerald-200 text-emerald-800',
+        };
+      }
+      if (delta > 25 && delta <= 70) {
+        return {
+          icon: '↗️',
+          label: `Bear right (~${Math.round(absDelta)}° right)`,
+          cls: 'bg-amber-50 border-amber-200 text-amber-800',
+        };
+      }
+      if (delta < -25 && delta >= -70) {
+        return {
+          icon: '↖️',
+          label: `Bear left (~${Math.round(absDelta)}° left)`,
+          cls: 'bg-amber-50 border-amber-200 text-amber-800',
+        };
+      }
+      if (delta > 70 && delta <= 135) {
+        return {
+          icon: '↱',
+          label: `Turn right (~${Math.round(absDelta)}°)`,
+          cls: 'bg-orange-50 border-orange-200 text-orange-800',
+        };
+      }
+      if (delta < -70 && delta >= -135) {
+        return {
+          icon: '↰',
+          label: `Turn left (~${Math.round(absDelta)}°)`,
+          cls: 'bg-orange-50 border-orange-200 text-orange-800',
+        };
+      }
+      return {
+        icon: '🔄',
+        label: 'Turn around — facing opposite way',
+        cls: 'bg-rose-50 border-rose-200 text-rose-800',
+      };
+    }
+
+    function setUserHeading(deg, source) {
+      if (typeof deg !== 'number' || !Number.isFinite(deg)) return;
+      const normalized = ((deg % 360) + 360) % 360;
+      if (userHeading === null) {
+        userHeading = normalized;
+      } else {
+        const delta = shortestAngleDelta(userHeading, normalized);
+        userHeading = ((userHeading + delta * 0.45) % 360 + 360) % 360;
+      }
+      userHeadingSource = source;
+      updateGpsHeadingVisual();
+    }
+
+    function updateGpsHeadingVisual() {
+      const cone = document.getElementById('gpsHeadingConeEl');
+      if (cone) {
+        if (userHeading !== null) {
+          cone.style.opacity = '1';
+          cone.style.transform = `rotate(${userHeading.toFixed(1)}deg)`;
+        } else {
+          cone.style.opacity = '0';
+        }
+      }
+
+      const headingBadge = document.getElementById('gpsHeadingBadge');
+      if (headingBadge && gpsActive) {
+        headingBadge.classList.remove('hidden');
+        if (userHeading !== null) {
+          headingBadge.textContent = `🧭 ${compassCardinal(userHeading)} ${Math.round(userHeading)}°`;
+        } else {
+          headingBadge.textContent = '🧭 Walk to detect heading';
+        }
+      }
+
+      updateWalkAlignmentBannerOnly();
+    }
+
+    function startCompassTracking() {
+      if (compassActive || typeof window === 'undefined') return;
+
+      const attachListeners = () => {
+        if (compassActive) return;
+        compassActive = true;
+        compassListenerBound = (event) => {
+          let heading = null;
+          if (typeof event.webkitCompassHeading === 'number' && !Number.isNaN(event.webkitCompassHeading)) {
+            heading = event.webkitCompassHeading;
+          } else if (typeof event.alpha === 'number' && (event.absolute === true || event.type === 'deviceorientationabsolute')) {
+            const screenAngle = (window.screen && window.screen.orientation && window.screen.orientation.angle) || window.orientation || 0;
+            heading = (360 - event.alpha + screenAngle) % 360;
+          }
+          if (heading !== null) {
+            setUserHeading(heading, 'compass');
+          }
+        };
+        window.addEventListener('deviceorientationabsolute', compassListenerBound, true);
+        window.addEventListener('deviceorientation', compassListenerBound, true);
+      };
+
+      try {
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          DeviceOrientationEvent.requestPermission()
+            .then((state) => {
+              if (state === 'granted') attachListeners();
+            })
+            .catch(() => {
+              // Compass permission declined; movement bearing fallback remains active
+            });
+        } else {
+          attachListeners();
+        }
+      } catch (e) {
+        // Ignore unsupported compass contexts
+      }
+    }
+
+    function stopCompassTracking() {
+      if (compassListenerBound) {
+        window.removeEventListener('deviceorientationabsolute', compassListenerBound, true);
+        window.removeEventListener('deviceorientation', compassListenerBound, true);
+        compassListenerBound = null;
+      }
+      compassActive = false;
+      userHeading = null;
+      userHeadingSource = null;
+      prevUserCoords = null;
+    }
+
     function toggleGpsTracking() {
       if (gpsActive) {
         stopGpsTracking();
@@ -3609,13 +4258,14 @@
 
       gpsActive = true;
       gpsAutoFollow = true;
+      startCompassTracking();
       updateGpsButtonUI(true, 'Locating...');
-      showToast('📡', 'Starting live GPS tracking...');
+      showToast('📡', 'Starting live GPS & compass heading...');
 
       try {
         gpsWatchId = navigator.geolocation.watchPosition(onGpsPosition, onGpsError, {
           enableHighAccuracy: true,
-          maximumAge: 4000,
+          maximumAge: 3000,
           timeout: 12000,
         });
       } catch (err) {
@@ -3629,6 +4279,7 @@
         navigator.geolocation.clearWatch(gpsWatchId);
         gpsWatchId = null;
       }
+      stopCompassTracking();
       gpsActive = false;
       userCoords = null;
 
@@ -3646,6 +4297,7 @@
 
       updateGpsButtonUI(false, 'Live GPS');
       renderSpotList();
+      if (walkNavState) renderWalkNavPanel();
       showToast('📍', 'Live GPS tracking turned off');
     }
 
@@ -3662,23 +4314,53 @@
     }
 
     function onGpsPosition(position) {
-      const { latitude, longitude, accuracy } = position.coords;
+      const { latitude, longitude, accuracy, heading, speed } = position.coords;
       const isFirstFix = !userCoords;
-      userCoords = [latitude, longitude];
+      const nextCoords = [latitude, longitude];
+
+      if (typeof heading === 'number' && Number.isFinite(heading) && heading >= 0 && (speed == null || speed > 0.35)) {
+        if (userHeadingSource !== 'compass') {
+          setUserHeading(heading, 'gps');
+        }
+      } else if (prevUserCoords && userHeadingSource !== 'compass') {
+        const movedMeters = haversineMeters(prevUserCoords[0], prevUserCoords[1], nextCoords[0], nextCoords[1]);
+        if (movedMeters >= 4) {
+          setUserHeading(computeBearingDeg(prevUserCoords, nextCoords), 'movement');
+        }
+      }
+
+      prevUserCoords = nextCoords;
+      userCoords = nextCoords;
 
       updateGpsButtonUI(true, 'GPS On');
 
       if (!userGpsMarker) {
+        const coneOpacity = userHeading !== null ? '1' : '0';
+        const coneTransform = userHeading !== null ? `rotate(${userHeading.toFixed(1)}deg)` : 'rotate(0deg)';
         userGpsMarker = L.marker(userCoords, {
           icon: L.divIcon({
             className: '',
-            html: '<div class="gps-dot"></div>',
-            iconSize: [18, 18],
-            iconAnchor: [9, 9],
+            html: `
+              <div class="gps-marker-wrap">
+                <svg id="gpsHeadingConeEl" class="gps-heading-cone" viewBox="0 0 68 68" style="opacity:${coneOpacity};transform:${coneTransform};">
+                  <defs>
+                    <radialGradient id="gpsConeGrad" cx="50%" cy="50%" r="50%">
+                      <stop offset="15%" stop-color="#2563eb" stop-opacity="0.58" />
+                      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <path d="M34 34 L16 6 A32 32 0 0 1 52 6 Z" fill="url(#gpsConeGrad)" />
+                  <polygon points="34,5 29,14 34,11.5 39,14" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round" />
+                </svg>
+                <div class="gps-dot"></div>
+              </div>
+            `,
+            iconSize: [68, 68],
+            iconAnchor: [34, 34],
           }),
           zIndexOffset: 1000,
         })
-          .bindTooltip('You are here', { direction: 'top', offset: [0, -10] })
+          .bindTooltip('You are here', { direction: 'top', offset: [0, -14] })
           .addTo(map);
       } else {
         userGpsMarker.setLatLng(userCoords);
@@ -3699,14 +4381,18 @@
       }
 
       if (isFirstFix) {
-        map.flyTo(userCoords, 16, { duration: 0.8 });
-        showToast('📍', 'GPS locked onto your location!');
+        if (!walkNavState) {
+          map.flyTo(userCoords, 16, { duration: 0.8 });
+        }
+        showToast('📍', 'GPS locked! Compass heading ready.');
       } else if (gpsAutoFollow) {
         map.panTo(userCoords, { animate: true, duration: 0.5 });
       }
 
+      updateGpsHeadingVisual();
       updateGpsNearbyHud(accuracy);
       renderSpotList();
+      updateWalkNavFromGps();
     }
 
     function onGpsError(error) {
@@ -3746,7 +4432,7 @@
 
       const stopEl = document.getElementById('gpsNearestStop');
       if (stopEl && nearestStop) {
-        stopEl.innerHTML = `🚌 Nearest stop: <strong>${escapeHtml(nearestStop.code)} ${escapeHtml(nearestStop.name)}</strong> (${formatDistance(minStopDist)})`;
+        stopEl.innerHTML = `🚌 Nearest stop: <button onclick="startWalkToStop('${escapeHtml(nearestStop.routeId)}', '${escapeHtml(nearestStop.code)}')" class="underline font-bold hover:text-emerald-300">${escapeHtml(nearestStop.code)} ${escapeHtml(nearestStop.name)}</button> (${formatDistance(minStopDist)})`;
       }
 
       let nearestSpot = null;
@@ -3761,8 +4447,813 @@
 
       const spotEl = document.getElementById('gpsNearestSpot');
       if (spotEl && nearestSpot) {
-        spotEl.innerHTML = `${escapeHtml(nearestSpot.emoji)} Nearest spot: <button onclick="openSpotModal('${escapeHtml(nearestSpot.id)}')" class="underline font-bold hover:text-amber-200">${escapeHtml(nearestSpot.name)}</button> (${formatDistance(minSpotDist)})`;
+        spotEl.innerHTML = `${escapeHtml(nearestSpot.emoji)} Nearest spot: <button onclick="startWalkToSpot('${escapeHtml(nearestSpot.id)}')" class="underline font-bold hover:text-amber-200">${escapeHtml(nearestSpot.name)}</button> (${formatDistance(minSpotDist)})`;
       }
+    }
+
+    // =========================================================================
+    // WALKING-ONLY TURN-BY-TURN NAVIGATION ENGINE (PEDESTRIAN STREETS + COMPASS)
+    // =========================================================================
+    function startWalkToSpot(spotId) {
+      const spot = APP_CONFIG.spots.find((f) => f.id === spotId);
+      if (!spot || !Array.isArray(spot.coords)) return;
+      startWalkingNavigation({
+        id: `spot:${spot.id}`,
+        name: spot.name,
+        cn: spot.cn || '',
+        emoji: spot.emoji || '📍',
+        coords: spot.coords,
+        preferredRouteId: spot.busRoute || null,
+      });
+    }
+
+    function startWalkToCasino(casinoId) {
+      const casinos = (APP_CONFIG.map.landmarks && APP_CONFIG.map.landmarks.casinos) || [];
+      const casino = casinos.find((c) => c.id === casinoId);
+      if (!casino || !Array.isArray(casino.coords)) return;
+      startWalkingNavigation({
+        id: `casino:${casino.id}`,
+        name: casino.name,
+        cn: casino.cn || '',
+        emoji: casino.emoji || '🎰',
+        coords: casino.coords,
+        preferredRouteId: casino.busRoute || null,
+      });
+    }
+
+    function startWalkToStop(routeId, stopCode) {
+      const route = ROUTES_BY_ID[routeId];
+      if (!route) return;
+      const stop = route.stops.find((s) => s.code === stopCode);
+      if (!stop || !Array.isArray(stop.coords)) return;
+      startWalkingNavigation({
+        id: `stop:${routeId}:${stopCode}`,
+        name: `${stop.code} · ${stop.name}`,
+        cn: stop.cn || '',
+        emoji: '🚌',
+        coords: stop.coords,
+        preferredRouteId: routeId,
+        excludeStopCode: `${routeId}:${stopCode}`,
+      });
+    }
+
+    function startWalkToPlanStep(stepIdx) {
+      const plan = getActivePlan();
+      if (!plan || !plan.steps || !plan.steps[stepIdx]) return;
+      const step = plan.steps[stepIdx];
+      if (!Array.isArray(step.coords) || step.coords.length !== 2) return;
+      const linkedSpot = step.spotId ? APP_CONFIG.spots.find((s) => s.id === step.spotId) : null;
+      startWalkingNavigation({
+        id: `plan:${plan.id}:${stepIdx}`,
+        name: step.title,
+        cn: linkedSpot?.cn || '',
+        emoji: step.emoji || '📍',
+        coords: step.coords,
+        preferredRouteId: linkedSpot?.busRoute || plan.outboundShuttle?.routeId || null,
+      });
+    }
+
+    function findNearestShuttleStopForWalk(targetCoords, preferredRouteId, excludeKey) {
+      let best = null;
+      let bestScore = Infinity;
+      APP_CONFIG.routes.forEach((route) => {
+        route.stops.forEach((stop) => {
+          const key = `${route.id}:${stop.code}`;
+          if (excludeKey && key === excludeKey) return;
+          const dist = haversineMeters(targetCoords[0], targetCoords[1], stop.coords[0], stop.coords[1]);
+          if (dist < 20) return; // avoid zero-length self-walk
+          const routeBonus = preferredRouteId && route.id === preferredRouteId ? 0.85 : 1.0;
+          const score = dist * routeBonus;
+          if (score < bestScore) {
+            bestScore = score;
+            best = { ...stop, routeId: route.id, routeName: route.shortLabel, dist };
+          }
+        });
+      });
+      return best;
+    }
+
+    function resolveWalkOrigin(mode, target) {
+      if (mode === 'gps') {
+        if (userCoords) {
+          return {
+            mode: 'gps',
+            coords: userCoords,
+            label: 'Your Live GPS Location',
+            awaitingGps: false,
+          };
+        }
+        return {
+          mode: 'gps',
+          coords: null,
+          label: 'Waiting for Live GPS fix...',
+          awaitingGps: true,
+        };
+      }
+
+      if (mode === 'hub') {
+        return {
+          mode: 'hub',
+          coords: APP_CONFIG.property.coords,
+          label: APP_CONFIG.property.name || 'One Oasis Clubhouse',
+          awaitingGps: false,
+        };
+      }
+
+      const nearestStop = findNearestShuttleStopForWalk(target.coords, target.preferredRouteId, target.excludeStopCode);
+      if (nearestStop) {
+        return {
+          mode: 'nearest-stop',
+          coords: nearestStop.coords,
+          label: `Stop ${nearestStop.code} · ${nearestStop.name}`,
+          awaitingGps: false,
+        };
+      }
+
+      return {
+        mode: 'hub',
+        coords: APP_CONFIG.property.coords,
+        label: APP_CONFIG.property.name || 'One Oasis Clubhouse',
+        awaitingGps: false,
+      };
+    }
+
+    async function startWalkingNavigation(target, forcedOriginMode = null) {
+      if (!target || !Array.isArray(target.coords) || !map) return;
+
+      map.closePopup();
+
+      if (window.innerWidth < 768 && !isMobileMapVisible) {
+        toggleMobileView();
+      }
+
+      const originMode = forcedOriginMode || (gpsActive && userCoords ? 'gps' : 'nearest-stop');
+      const origin = resolveWalkOrigin(originMode, target);
+
+      walkNavState = {
+        target,
+        originMode: origin.mode,
+        originLabel: origin.label,
+        originCoords: origin.coords,
+        awaitingGps: origin.awaitingGps,
+        loading: !origin.awaitingGps,
+        collapsed: false,
+        routeCoords: [],
+        distanceMeters: 0,
+        durationSec: 0,
+        steps: [],
+        activeStepIdx: 0,
+        offRouteDist: 0,
+        lastRerouteAt: 0,
+        provider: '',
+      };
+
+      renderWalkNavPanel();
+
+      if (origin.awaitingGps) {
+        if (!gpsActive) {
+          toggleGpsTracking();
+        }
+        return;
+      }
+
+      await computeAndRenderWalkRoute();
+    }
+
+    async function setWalkOriginMode(mode) {
+      if (!walkNavState || !walkNavState.target) return;
+      if (mode === 'gps' && !gpsActive) {
+        walkNavState.originMode = 'gps';
+        walkNavState.awaitingGps = true;
+        walkNavState.loading = false;
+        walkNavState.originLabel = 'Waiting for Live GPS fix...';
+        renderWalkNavPanel();
+        toggleGpsTracking();
+        return;
+      }
+      const origin = resolveWalkOrigin(mode, walkNavState.target);
+      walkNavState.originMode = origin.mode;
+      walkNavState.originLabel = origin.label;
+      walkNavState.originCoords = origin.coords;
+      walkNavState.awaitingGps = origin.awaitingGps;
+      walkNavState.loading = !origin.awaitingGps;
+      walkNavState.offRouteDist = 0;
+      renderWalkNavPanel();
+      if (!origin.awaitingGps) {
+        await computeAndRenderWalkRoute();
+      }
+    }
+
+    function formatWalkManeuver(step, idx, totalSteps, targetName) {
+      const m = step.maneuver || {};
+      const type = m.type || 'continue';
+      const mod = (m.modifier || '').toLowerCase();
+      const street = step.name && step.name.trim() ? step.name.trim() : '';
+      const onto = street ? ` onto ${street}` : '';
+
+      if (type === 'arrive' || idx === totalSteps - 1) {
+        return { icon: '🏁', text: `Arrive at ${targetName}` };
+      }
+
+      if (type === 'depart') {
+        const dirWord = mod ? mod : compassCardinal(m.bearing_after);
+        return {
+          icon: '🚶',
+          text: `Walk ${dirWord || 'ahead'}${street ? ` along ${street}` : ''}`,
+        };
+      }
+
+      if (type === 'roundabout' || type === 'rotary') {
+        return {
+          icon: '🔄',
+          text: `Cross plaza / roundabout${street ? ` toward ${street}` : ''}`,
+        };
+      }
+
+      const modMap = {
+        left: { icon: '↰', verb: 'Turn left' },
+        'slight left': { icon: '↖️', verb: 'Bear left' },
+        'sharp left': { icon: '↩️', verb: 'Sharp left' },
+        right: { icon: '↱', verb: 'Turn right' },
+        'slight right': { icon: '↗️', verb: 'Bear right' },
+        'sharp right': { icon: '↪️', verb: 'Sharp right' },
+        uturn: { icon: '🔄', verb: 'Turn around' },
+        straight: { icon: '⬆️', verb: 'Continue straight' },
+      };
+
+      const mapped = modMap[mod] || { icon: '⬆️', verb: 'Continue' };
+      return {
+        icon: mapped.icon,
+        text: `${mapped.verb}${onto || ' along footpath'}`,
+      };
+    }
+
+    async function fetchWalkingRoute(fromCoords, toCoords, targetName) {
+      const coordParam = `${fromCoords[1]},${fromCoords[0]};${toCoords[1]},${toCoords[0]}`;
+      const endpoints = [
+        {
+          name: 'OSM Footpath Router',
+          url: `https://routing.openstreetmap.de/routed-foot/route/v1/foot/${coordParam}?overview=full&geometries=geojson&steps=true`,
+          trustDuration: true,
+        },
+        {
+          name: 'OSRM Pedestrian Fallback',
+          url: `https://router.project-osrm.org/route/v1/foot/${coordParam}?overview=full&geometries=geojson&steps=true`,
+          trustDuration: false, // OSRM-org foot profile returns car speed; recompute walking pace
+        },
+      ];
+
+      for (const ep of endpoints) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
+        try {
+          const res = await fetch(ep.url, { signal: controller.signal });
+          clearTimeout(timeoutId);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const route = data && data.routes && data.routes[0];
+          if (!route || !route.geometry || !Array.isArray(route.geometry.coordinates)) continue;
+
+          const routeCoords = route.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+          const distanceMeters = route.distance || 0;
+          // Walking pace ~75 m/min (1.25 m/s)
+          const walkingDurationSec = ep.trustDuration && route.duration > 0
+            ? Math.max(60, Math.round(route.duration))
+            : Math.max(60, Math.round(distanceMeters / 1.25));
+
+          const rawSteps = (route.legs && route.legs[0] && route.legs[0].steps) || [];
+          const steps = rawSteps.map((s, idx) => {
+            const loc = s.maneuver && Array.isArray(s.maneuver.location)
+              ? [s.maneuver.location[1], s.maneuver.location[0]]
+              : routeCoords[Math.min(idx, routeCoords.length - 1)];
+            const segCoords = s.geometry && Array.isArray(s.geometry.coordinates)
+              ? s.geometry.coordinates.map(([lng, lat]) => [lat, lng])
+              : [loc];
+            const formatted = formatWalkManeuver(s, idx, rawSteps.length, targetName);
+            return {
+              icon: formatted.icon,
+              instruction: formatted.text,
+              street: s.name || '',
+              distance: s.distance || 0,
+              coords: loc,
+              segmentCoords: segCoords,
+              bearingAfter: s.maneuver?.bearing_after ?? null,
+            };
+          });
+
+          return {
+            routeCoords,
+            distanceMeters,
+            durationSec: walkingDurationSec,
+            steps,
+            provider: ep.name,
+          };
+        } catch (err) {
+          clearTimeout(timeoutId);
+        }
+      }
+
+      // Offline / fallback direct compass walk guide
+      const directDist = haversineMeters(fromCoords[0], fromCoords[1], toCoords[0], toCoords[1]);
+      const bearing = computeBearingDeg(fromCoords, toCoords);
+      const cardinal = compassCardinal(bearing);
+      return {
+        routeCoords: [fromCoords, toCoords],
+        distanceMeters: directDist,
+        durationSec: Math.max(60, Math.round(directDist / 1.25)),
+        steps: [
+          {
+            icon: '🧭',
+            instruction: `Walk ${cardinal} (${Math.round(bearing)}°) toward ${targetName}`,
+            street: 'Direct compass guide (street router offline)',
+            distance: directDist,
+            coords: fromCoords,
+            segmentCoords: [fromCoords, toCoords],
+            bearingAfter: bearing,
+          },
+          {
+            icon: '🏁',
+            instruction: `Arrive at ${targetName}`,
+            street: '',
+            distance: 0,
+            coords: toCoords,
+            segmentCoords: [toCoords],
+            bearingAfter: null,
+          },
+        ],
+        provider: 'Direct Compass Guide',
+      };
+    }
+
+    async function computeAndRenderWalkRoute() {
+      if (!walkNavState || !walkNavState.originCoords || !walkNavState.target) return;
+      const reqTargetId = walkNavState.target.id;
+      const reqOriginMode = walkNavState.originMode;
+
+      const result = await fetchWalkingRoute(
+        walkNavState.originCoords,
+        walkNavState.target.coords,
+        walkNavState.target.name
+      );
+
+      // Ignore stale async response if user closed or changed destination
+      if (!walkNavState || walkNavState.target.id !== reqTargetId || walkNavState.originMode !== reqOriginMode) {
+        return;
+      }
+
+      walkNavState.loading = false;
+      walkNavState.routeCoords = result.routeCoords;
+      walkNavState.distanceMeters = result.distanceMeters;
+      walkNavState.durationSec = result.durationSec;
+      walkNavState.steps = result.steps;
+      walkNavState.activeStepIdx = 0;
+      walkNavState.provider = result.provider;
+      walkNavState.offRouteDist = 0;
+
+      renderWalkNavOverlay();
+      renderWalkNavPanel();
+
+      if (result.routeCoords.length >= 2) {
+        map.fitBounds(L.latLngBounds(result.routeCoords), {
+          paddingTopLeft: [345, 75],
+          paddingBottomRight: [55, 55],
+          maxZoom: 17,
+        });
+      }
+    }
+
+    function renderWalkNavOverlay() {
+      if (!walkNavLayerGroup || !map) return;
+      walkNavLayerGroup.clearLayers();
+      if (!walkNavState || !walkNavState.routeCoords || !walkNavState.routeCoords.length) return;
+
+      const coords = walkNavState.routeCoords;
+
+      // Crisp white halo underneath dashed walking trail
+      L.polyline(coords, {
+        color: '#ffffff',
+        weight: 9,
+        opacity: 0.92,
+        lineCap: 'round',
+        lineJoin: 'round',
+      }).addTo(walkNavLayerGroup);
+
+      // Distinct emerald dashed walking path (clearly distinct from solid shuttle bus lines)
+      L.polyline(coords, {
+        color: '#059669',
+        weight: 5,
+        opacity: 0.96,
+        dashArray: '8 8',
+        lineCap: 'round',
+        lineJoin: 'round',
+      })
+        .bindTooltip(`🚶 Walk to ${walkNavState.target.name} (${formatDistance(walkNavState.distanceMeters)})`, { sticky: true })
+        .addTo(walkNavLayerGroup);
+
+      // Highlight active turn segment
+      const activeStep = walkNavState.steps[walkNavState.activeStepIdx];
+      if (activeStep && activeStep.segmentCoords && activeStep.segmentCoords.length >= 2) {
+        L.polyline(activeStep.segmentCoords, {
+          color: '#10b981',
+          weight: 6.5,
+          opacity: 1,
+          lineCap: 'round',
+          lineJoin: 'round',
+        }).addTo(walkNavLayerGroup);
+      }
+
+      // Intermediate turn markers
+      walkNavState.steps.forEach((step, idx) => {
+        if (idx === 0 || idx === walkNavState.steps.length - 1 || !step.coords) return;
+        const isActive = idx === walkNavState.activeStepIdx;
+        L.marker(step.coords, {
+          icon: L.divIcon({
+            className: '',
+            html: `<div class="walk-turn-dot ${isActive ? 'active' : ''}"></div>`,
+            iconSize: isActive ? [22, 22] : [16, 16],
+            iconAnchor: isActive ? [11, 11] : [8, 8],
+          }),
+          zIndexOffset: isActive ? 770 : 730,
+        })
+          .bindTooltip(`${step.icon} ${step.instruction}`, { direction: 'top', offset: [0, -8] })
+          .on('click', () => selectWalkStep(idx))
+          .addTo(walkNavLayerGroup);
+      });
+
+      // Start marker (skip if live GPS blue dot is already at origin)
+      if (walkNavState.originMode !== 'gps' && coords[0]) {
+        L.marker(coords[0], {
+          icon: L.divIcon({
+            className: '',
+            html: '<div class="walk-pin-badge" style="background:#0284c7;color:#fff;">🚶</div>',
+            iconSize: [30, 30],
+            iconAnchor: [15, 15],
+          }),
+          zIndexOffset: 750,
+        })
+          .bindTooltip(`Start: ${walkNavState.originLabel}`, { direction: 'top', offset: [0, -12] })
+          .addTo(walkNavLayerGroup);
+      }
+
+      // Destination finish marker
+      const endPt = coords[coords.length - 1];
+      if (endPt) {
+        L.marker(endPt, {
+          icon: L.divIcon({
+            className: '',
+            html: '<div class="walk-pin-badge" style="background:#059669;color:#fff;">🏁</div>',
+            iconSize: [30, 30],
+            iconAnchor: [15, 15],
+          }),
+          zIndexOffset: 760,
+        })
+          .bindTooltip(`Destination: ${walkNavState.target.name}`, { direction: 'top', offset: [0, -12] })
+          .addTo(walkNavLayerGroup);
+      }
+    }
+
+    function getWalkTargetBearing() {
+      if (!walkNavState || !walkNavState.steps || !walkNavState.steps.length) return null;
+      const fromPt = (walkNavState.originMode === 'gps' && userCoords) ? userCoords : walkNavState.originCoords;
+      const step = walkNavState.steps[walkNavState.activeStepIdx];
+      const nextStep = walkNavState.steps[Math.min(walkNavState.activeStepIdx + 1, walkNavState.steps.length - 1)];
+      if (fromPt && nextStep && nextStep.coords) {
+        const d = haversineMeters(fromPt[0], fromPt[1], nextStep.coords[0], nextStep.coords[1]);
+        if (d > 5) return computeBearingDeg(fromPt, nextStep.coords);
+      }
+      if (step && typeof step.bearingAfter === 'number') return step.bearingAfter;
+      if (fromPt && walkNavState.target?.coords) return computeBearingDeg(fromPt, walkNavState.target.coords);
+      return null;
+    }
+
+    function buildWalkAlignmentHtml() {
+      if (!walkNavState || walkNavState.loading || walkNavState.awaitingGps) return '';
+      const targetBearing = getWalkTargetBearing();
+      if (gpsActive && userCoords && userHeading !== null && targetBearing !== null) {
+        const align = computeHeadingAlignment(userHeading, targetBearing);
+        if (align) {
+          return `
+            <div class="rounded-xl border px-2.5 py-1.5 text-[11px] font-extrabold flex items-center justify-between gap-2 ${align.cls}">
+              <span>${align.icon} ${escapeHtml(align.label)}</span>
+              <span class="font-mono text-[10px] opacity-80">Facing ${compassCardinal(userHeading)}</span>
+            </div>
+          `;
+        }
+      }
+      if (gpsActive && userCoords && userHeading === null && targetBearing !== null) {
+        return `
+          <div class="rounded-xl border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-[11px] font-bold text-blue-800 flex items-center justify-between gap-2">
+            <span>🧭 Head ${compassCardinal(targetBearing)} (${Math.round(targetBearing)}°)</span>
+            <span class="text-[10px] opacity-75">Walk a few steps for cone</span>
+          </div>
+        `;
+      }
+      if (targetBearing !== null) {
+        return `
+          <div class="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 flex items-center justify-between gap-2">
+            <span>🧭 Initial direction: <strong>${compassCardinal(targetBearing)} (${Math.round(targetBearing)}°)</strong></span>
+            <button onclick="setWalkOriginMode('gps')" class="text-[10px] font-extrabold text-blue-700 hover:underline shrink-0">Enable GPS</button>
+          </div>
+        `;
+      }
+      return '';
+    }
+
+    function updateWalkAlignmentBannerOnly() {
+      const el = document.getElementById('walkAlignBanner');
+      if (el && walkNavState) {
+        el.innerHTML = buildWalkAlignmentHtml();
+      }
+    }
+
+    function renderWalkNavPanel() {
+      const panel = document.getElementById('walkNavPanel');
+      if (!panel) return;
+      if (!walkNavState) {
+        panel.classList.add('hidden');
+        panel.innerHTML = '';
+        return;
+      }
+
+      panel.classList.remove('hidden');
+      const { target, originMode, originLabel, loading, awaitingGps, collapsed, distanceMeters, durationSec, steps, activeStepIdx, offRouteDist } = walkNavState;
+      const walkMins = Math.max(1, Math.round(durationSec / 60));
+      const etaDate = new Date(Date.now() + durationSec * 1000);
+      let etaStr = '';
+      try {
+        etaStr = etaDate.toLocaleTimeString([], {
+          timeZone: APP_CONFIG.property.timeZone || 'Asia/Macau',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        });
+      } catch (e) {
+        etaStr = etaDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+      }
+      const activeStep = steps[activeStepIdx] || null;
+
+      const originBtnCls = (m) =>
+        originMode === m
+          ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+          : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200';
+
+      let bodyHtml = '';
+      if (awaitingGps) {
+        bodyHtml = `
+          <div class="p-4 text-center space-y-2">
+            <div class="w-8 h-8 rounded-full border-2 border-emerald-500 border-t-transparent animate-spin mx-auto"></div>
+            <p class="text-xs font-extrabold text-slate-800">Acquiring Live GPS &amp; Compass...</p>
+            <p class="text-[11px] text-slate-500">Allow location access to navigate from your exact spot, or preview from the nearest shuttle stop.</p>
+            <button onclick="setWalkOriginMode('nearest-stop')" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-xl transition">
+              Preview from Nearest Stop Instead
+            </button>
+          </div>
+        `;
+      } else if (loading) {
+        bodyHtml = `
+          <div class="p-4 text-center space-y-2">
+            <div class="w-7 h-7 rounded-full border-2 border-emerald-500 border-t-transparent animate-spin mx-auto"></div>
+            <p class="text-xs font-bold text-slate-700">Calculating pedestrian walking route...</p>
+          </div>
+        `;
+      } else {
+        const offRouteHtml = offRouteDist > 65
+          ? `
+            <div class="rounded-xl bg-amber-50 border border-amber-300 px-2.5 py-2 flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-amber-900">⚠️ Off walking path (${formatDistance(offRouteDist)})</span>
+              <button onclick="recalculateWalkRouteFromGps()" class="text-[10px] font-extrabold bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded-lg transition shrink-0">
+                Reroute
+              </button>
+            </div>
+          `
+          : '';
+
+        const activeStepHtml = activeStep
+          ? `
+            <div class="rounded-xl bg-emerald-50/90 border border-emerald-200 p-2.5 space-y-2">
+              <div class="flex items-start gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg shrink-0 shadow-sm">
+                  ${escapeHtml(activeStep.icon)}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Step ${activeStepIdx + 1} of ${steps.length}</span>
+                    ${activeStep.distance > 0 ? `<span class="text-[10px] font-mono font-extrabold text-emerald-800 bg-white px-1.5 py-0.5 rounded">${formatDistance(activeStep.distance)}</span>` : ''}
+                  </div>
+                  <p class="text-xs font-extrabold text-slate-900 leading-snug mt-0.5">${escapeHtml(activeStep.instruction)}</p>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-1.5">
+                <button
+                  onclick="stepWalkNav(-1)"
+                  ${activeStepIdx <= 0 ? 'disabled' : ''}
+                  class="flex-1 text-[11px] font-bold py-1 rounded-lg border border-emerald-200 bg-white hover:bg-emerald-100 disabled:opacity-40 text-emerald-800 transition"
+                >
+                  ◀ Prev
+                </button>
+                <button
+                  onclick="stepWalkNav(1)"
+                  ${activeStepIdx >= steps.length - 1 ? 'disabled' : ''}
+                  class="flex-1 text-[11px] font-bold py-1 rounded-lg border border-emerald-200 bg-white hover:bg-emerald-100 disabled:opacity-40 text-emerald-800 transition"
+                >
+                  Next ▶
+                </button>
+              </div>
+            </div>
+          `
+          : '';
+
+        const stepsListHtml = !collapsed
+          ? `
+            <div class="flex-1 overflow-y-auto divide-y divide-slate-100 max-h-[210px] px-2.5 pb-2">
+              ${steps
+                .map((s, idx) => {
+                  const isCurrent = idx === activeStepIdx;
+                  const isDone = idx < activeStepIdx;
+                  return `
+                    <button
+                      onclick="selectWalkStep(${idx})"
+                      class="w-full text-left py-2 px-2 rounded-xl flex items-center gap-2 transition ${isCurrent ? 'bg-emerald-50 ring-1 ring-emerald-300' : 'hover:bg-slate-50'} ${isDone ? 'opacity-55' : ''}"
+                    >
+                      <span class="text-sm w-6 text-center shrink-0">${escapeHtml(s.icon)}</span>
+                      <span class="flex-1 min-w-0 text-[11px] ${isCurrent ? 'font-extrabold text-emerald-950' : 'font-semibold text-slate-700'} leading-snug">
+                        ${escapeHtml(s.instruction)}
+                      </span>
+                      ${s.distance > 0 ? `<span class="text-[10px] font-mono font-bold text-slate-400 shrink-0">${formatDistance(s.distance)}</span>` : ''}
+                    </button>
+                  `;
+                })
+                .join('')}
+            </div>
+          `
+          : '';
+
+        bodyHtml = `
+          <div class="p-2.5 space-y-2 border-b border-slate-100">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-1.5">
+                <span class="font-extrabold text-emerald-700 text-sm">🚶 ${walkMins} min</span>
+                <span class="text-slate-400">·</span>
+                <span class="font-bold text-slate-700">${formatDistance(distanceMeters)}</span>
+              </div>
+              <span class="text-[10px] font-mono font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">ETA ${etaStr}</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1">
+              <button onclick="setWalkOriginMode('gps')" class="text-[10px] font-extrabold py-1 px-1.5 rounded-lg border transition ${originBtnCls('gps')}">📡 My GPS</button>
+              <button onclick="setWalkOriginMode('nearest-stop')" class="text-[10px] font-extrabold py-1 px-1.5 rounded-lg border transition ${originBtnCls('nearest-stop')}">🚌 Near Stop</button>
+              <button onclick="setWalkOriginMode('hub')" class="text-[10px] font-extrabold py-1 px-1.5 rounded-lg border transition ${originBtnCls('hub')}">🏠 One Oasis</button>
+            </div>
+            <p class="text-[10px] text-slate-500 truncate">From: <strong class="text-slate-700">${escapeHtml(originLabel)}</strong></p>
+
+            ${offRouteHtml}
+            <div id="walkAlignBanner">${buildWalkAlignmentHtml()}</div>
+            ${activeStepHtml}
+          </div>
+          ${stepsListHtml}
+        `;
+      }
+
+      panel.innerHTML = `
+        <div class="bg-gradient-to-r from-emerald-700 to-teal-700 text-white px-3 py-2.5 flex items-start justify-between gap-2 shrink-0">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[9px] font-extrabold uppercase tracking-wider bg-white/20 px-1.5 py-0.5 rounded-full">🚶 Walking Only</span>
+            </div>
+            <h4 class="font-extrabold text-sm leading-tight truncate mt-0.5">${escapeHtml(target.emoji)} ${escapeHtml(target.name)}</h4>
+            ${target.cn ? `<p class="text-[10px] text-emerald-100 truncate">${escapeHtml(target.cn)}</p>` : ''}
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button
+              onclick="toggleWalkNavCollapse()"
+              class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-xs font-bold transition"
+              title="${collapsed ? 'Expand steps' : 'Collapse steps'}"
+            >
+              ${collapsed ? '+' : '−'}
+            </button>
+            <button
+              onclick="closeWalkNavigation()"
+              class="w-7 h-7 rounded-lg bg-white/15 hover:bg-rose-500/80 text-white flex items-center justify-center text-xs transition"
+              title="Close walking guide"
+            >
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+        ${bodyHtml}
+      `;
+    }
+
+    function toggleWalkNavCollapse() {
+      if (!walkNavState) return;
+      walkNavState.collapsed = !walkNavState.collapsed;
+      renderWalkNavPanel();
+    }
+
+    function selectWalkStep(stepIdx) {
+      if (!walkNavState || !walkNavState.steps || !walkNavState.steps[stepIdx]) return;
+      walkNavState.activeStepIdx = stepIdx;
+      renderWalkNavOverlay();
+      renderWalkNavPanel();
+      const step = walkNavState.steps[stepIdx];
+      if (step.coords && map) {
+        map.flyTo(step.coords, Math.max(map.getZoom(), 17), { duration: 0.45 });
+      }
+    }
+
+    function stepWalkNav(delta) {
+      if (!walkNavState || !walkNavState.steps.length) return;
+      const next = Math.max(0, Math.min(walkNavState.steps.length - 1, walkNavState.activeStepIdx + delta));
+      selectWalkStep(next);
+    }
+
+    async function recalculateWalkRouteFromGps() {
+      if (!walkNavState || !userCoords) return;
+      walkNavState.originMode = 'gps';
+      walkNavState.originCoords = userCoords;
+      walkNavState.originLabel = 'Your Live GPS Location';
+      walkNavState.awaitingGps = false;
+      walkNavState.loading = true;
+      walkNavState.lastRerouteAt = Date.now();
+      renderWalkNavPanel();
+      await computeAndRenderWalkRoute();
+    }
+
+    function updateWalkNavFromGps() {
+      if (!walkNavState || !userCoords) return;
+
+      if (walkNavState.originMode === 'gps' && walkNavState.awaitingGps) {
+        recalculateWalkRouteFromGps();
+        return;
+      }
+
+      if (walkNavState.originMode !== 'gps' || walkNavState.loading || !walkNavState.steps.length) {
+        updateWalkAlignmentBannerOnly();
+        return;
+      }
+
+      // Check arrival at final destination
+      const distToDest = haversineMeters(
+        userCoords[0],
+        userCoords[1],
+        walkNavState.target.coords[0],
+        walkNavState.target.coords[1]
+      );
+      if (distToDest <= 25 && walkNavState.activeStepIdx < walkNavState.steps.length - 1) {
+        walkNavState.activeStepIdx = walkNavState.steps.length - 1;
+        renderWalkNavOverlay();
+        renderWalkNavPanel();
+        showToast('🏁', `Arrived at ${walkNavState.target.name}!`);
+        return;
+      }
+
+      // Auto-advance step when within 25 m of next maneuver
+      const nextIdx = walkNavState.activeStepIdx + 1;
+      if (nextIdx < walkNavState.steps.length && walkNavState.steps[nextIdx].coords) {
+        const distToNext = haversineMeters(
+          userCoords[0],
+          userCoords[1],
+          walkNavState.steps[nextIdx].coords[0],
+          walkNavState.steps[nextIdx].coords[1]
+        );
+        if (distToNext <= 25) {
+          walkNavState.activeStepIdx = nextIdx;
+          renderWalkNavOverlay();
+          renderWalkNavPanel();
+          showToast(walkNavState.steps[nextIdx].icon, walkNavState.steps[nextIdx].instruction);
+          return;
+        }
+      }
+
+      // Off-route detection against walking polyline vertices
+      let minRouteDist = Infinity;
+      for (const pt of walkNavState.routeCoords) {
+        const d = haversineMeters(userCoords[0], userCoords[1], pt[0], pt[1]);
+        if (d < minRouteDist) minRouteDist = d;
+      }
+      const prevOff = walkNavState.offRouteDist > 65;
+      walkNavState.offRouteDist = minRouteDist;
+      const nowOff = minRouteDist > 65;
+
+      if (minRouteDist > 90 && Date.now() - (walkNavState.lastRerouteAt || 0) > 15000) {
+        showToast('🔄', 'Recalculating walking route from your current street...');
+        recalculateWalkRouteFromGps();
+        return;
+      }
+
+      if (prevOff !== nowOff) {
+        renderWalkNavPanel();
+      } else {
+        updateWalkAlignmentBannerOnly();
+      }
+    }
+
+    function closeWalkNavigation() {
+      walkNavState = null;
+      if (walkNavLayerGroup) {
+        walkNavLayerGroup.clearLayers();
+      }
+      renderWalkNavPanel();
     }
 
     // =========================================================================
@@ -3935,7 +5426,13 @@
                       onclick="focusPlanStepOnMap(${idx})"
                       class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold transition"
                     >
-                      <i class="fa-solid fa-location-dot mr-1"></i>Pin on Map
+                      <i class="fa-solid fa-location-dot mr-1"></i>Pin
+                    </button>
+                    <button
+                      onclick="startWalkToPlanStep(${idx})"
+                      class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition"
+                    >
+                      <i class="fa-solid fa-person-walking mr-1"></i>Walk
                     </button>
                     ${
                       linkedSpot
@@ -3943,7 +5440,7 @@
                             onclick="openSpotModal('${escapeHtml(linkedSpot.id)}')"
                             class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold transition"
                           >
-                            Details &amp; Video 🎬
+                            Details 🎬
                           </button>`
                         : ''
                     }
@@ -4077,7 +5574,7 @@
           ? `${step.time || ''} – ${step.endTime}`
           : step.time || '';
         const spotBtn = step.spotId
-          ? `<button onclick="openSpotModal('${escapeHtml(step.spotId)}')" class="mt-2 w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-1.5 px-3 rounded-lg transition">View Spot Guide 🎬</button>`
+          ? `<button onclick="openSpotModal('${escapeHtml(step.spotId)}')" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-1.5 px-2.5 rounded-lg transition">Guide 🎬</button>`
           : '';
 
         marker.bindPopup(`
@@ -4089,7 +5586,10 @@
             <p class="font-extrabold text-sm text-slate-800 leading-tight">${escapeHtml(step.emoji || '📍')} ${escapeHtml(step.title)}</p>
             ${step.note ? `<p class="text-xs text-slate-600 mt-1 leading-snug">${escapeHtml(step.note)}</p>` : ''}
             ${step.transitNote ? `<p class="text-[11px] text-slate-500 mt-1.5">🚶 ${escapeHtml(step.transitNote)}</p>` : ''}
-            ${spotBtn}
+            <div class="mt-2 flex items-center gap-1.5">
+              <button onclick="startWalkToPlanStep(${idx})" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-1.5 px-2.5 rounded-lg transition flex items-center justify-center gap-1"><i class="fa-solid fa-person-walking"></i> Walk Here</button>
+              ${spotBtn}
+            </div>
           </div>
         `);
 
@@ -4172,6 +5672,7 @@
       }
 
       buildMapLayerControls();
+      buildCasinosOverlay();
       renderSpotList();
       renderSpotMarkers();
       renderPlansPanel();
